@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.next/
+.DS_Store
+# Los IFC pesan mucho: se descargan con scripts/descargar_datos.py
+data/ifc/original/*
+!data/ifc/original/.gitkeep
+data/_descargas/

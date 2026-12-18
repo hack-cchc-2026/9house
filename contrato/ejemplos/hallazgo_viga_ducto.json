@@ -1,0 +1,46 @@
+{
+  "id": "H-001",
+  "tipo": "viga_ducto",
+  "severidad": "alta",
+  "elementos": [
+    "GID_VIGA_EJE_C_N3",
+    "GID_DUCTO_PASILLO_N3"
+  ],
+  "especialidades": [
+    "estructura",
+    "clima"
+  ],
+  "piso": "N3",
+  "posicion": [
+    12.4,
+    3.1,
+    9.8
+  ],
+  "evidencia": {
+    "penetracion_m": 0.08
+  },
+  "responsable": "clima",
+  "estado": "propuesto",
+  "observacion": "La viga del eje C del nivel 3 intersecta el ducto de inyección del pasillo en 8 cm.",
+  "consulta": "RDI-001: Se solicita a la especialidad de clima reubicar el ducto del pasillo del nivel 3 bajo la viga del eje C o proponer desvío.",
+  "alternativas": [
+    {
+      "id": "A1",
+      "accion": "desviar_ducto",
+      "parametros": {
+        "dz_m": -0.25
+      },
+      "choques_nuevos": 0,
+      "costo_clp": 340000,
+      "requiere": "coordinador"
+    },
+    {
+      "id": "A2",
+      "accion": "pasada_con_refuerzo",
+      "parametros": {},
+      "choques_nuevos": null,
+      "costo_clp": 350000,
+      "requiere": "calculista"
+    }
+  ]
+}

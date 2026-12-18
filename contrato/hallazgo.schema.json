@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hallazgo.schema.json",
+  "title": "Hallazgo",
+  "type": "object",
+  "required": ["id", "tipo", "severidad", "elementos", "especialidades", "responsable", "estado", "evidencia"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^H-[0-9]{3,}$"},
+    "tipo": {"enum": ["viga_ducto", "losa_sin_pasada", "cielo_bajo_altura", "muro_sobre_pilar", "vano_distinto", "holgura_mantencion"]},
+    "severidad": {"enum": ["alta", "media", "baja"]},
+    "elementos": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "especialidades": {"type": "array", "items": {"enum": ["arquitectura", "estructura", "clima"]}, "minItems": 1},
+    "piso": {"type": "string"},
+    "posicion": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "evidencia": {"type": "object"},
+    "responsable": {"enum": ["arquitectura", "estructura", "clima", "coordinador"]},
+    "estado": {"enum": ["propuesto", "aprobado", "descartado", "enviado", "respondido"]},
+    "motivo": {"type": "string", "description": "Obligatorio si estado = descartado"},
+    "observacion": {"type": "string"},
+    "consulta": {"type": "string"},
+    "origen_cambio": {"type": "string", "description": "Id del cambio que generó este hallazgo, si lo hay"},
+    "alternativas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "accion", "requiere"],
+        "properties": {
+          "id": {"type": "string"},
+          "accion": {"enum": ["subir_ducto", "desviar_ducto", "bajar_cielo", "pasada_con_refuerzo"]},
+          "parametros": {"type": "object"},
+          "choques_nuevos": {"type": ["integer", "null"], "minimum": 0},
+          "costo_clp": {"type": ["number", "null"], "minimum": 0},
+          "requiere": {"enum": ["coordinador", "calculista"]}
+        }
+      }
+    }
+  },
+  "allOf": [{"if": {"properties": {"estado": {"const": "descartado"}}}, "then": {"required": ["motivo"]}}]
+}

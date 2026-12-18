@@ -1,0 +1,7 @@
+codigo,partida,unidad,precio_clp,nota
+DUC-REL,Reubicación de ducto de clima,ml,45000,ficticio para la demo
+DUC-DES,Desvío de ducto con piezas especiales,ml,68000,ficticio para la demo
+CIE-BAJ,Bajar cielo falso y reubicar soportes,m2,22000,ficticio para la demo
+PAS-REF,Pasada en viga con refuerzo (requiere calculista),un,350000,ficticio para la demo
+LOS-PAS,Pasada en losa ejecutada en obra,un,180000,ficticio para la demo
+MUR-MOD,Modificación de muro de tabiquería,m2,38000,ficticio para la demo

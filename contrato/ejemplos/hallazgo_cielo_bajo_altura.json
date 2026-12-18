@@ -1,0 +1,25 @@
+{
+  "id": "H-003",
+  "tipo": "cielo_bajo_altura",
+  "severidad": "media",
+  "elementos": [
+    "GID_CIELO_OFICINA_N1",
+    "GID_DUCTO_OFICINA_N1"
+  ],
+  "especialidades": [
+    "arquitectura",
+    "clima"
+  ],
+  "piso": "N1",
+  "posicion": [
+    20.1,
+    5.5,
+    2.4
+  ],
+  "evidencia": {
+    "altura_libre_m": 2.25,
+    "minimo_m": 2.35
+  },
+  "responsable": "arquitectura",
+  "estado": "aprobado"
+}

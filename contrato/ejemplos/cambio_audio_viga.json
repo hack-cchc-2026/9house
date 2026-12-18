@@ -1,0 +1,16 @@
+{
+  "id": "C-001",
+  "origen": "whatsapp_audio",
+  "autor": "estructura",
+  "texto": "Bajamos la viga del eje C del tercer piso a 70 centímetros de alto",
+  "elementos": [
+    "GID_VIGA_EJE_C_N3"
+  ],
+  "propiedad": "altura_m",
+  "valor": 0.7,
+  "revision": "estructura-B",
+  "ambiguo": false,
+  "hallazgos_generados": [
+    "H-001"
+  ]
+}

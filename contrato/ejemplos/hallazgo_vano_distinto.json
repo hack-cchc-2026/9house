@@ -1,0 +1,25 @@
+{
+  "id": "H-006",
+  "tipo": "vano_distinto",
+  "severidad": "media",
+  "elementos": [
+    "GID_VENTANA_N2",
+    "GID_MURO_HA_N2"
+  ],
+  "especialidades": [
+    "arquitectura",
+    "estructura"
+  ],
+  "piso": "N2",
+  "posicion": [
+    0.0,
+    6.0,
+    5.0
+  ],
+  "evidencia": {
+    "ancho_arquitectura_m": 1.8,
+    "ancho_estructura_m": 1.5
+  },
+  "responsable": "estructura",
+  "estado": "propuesto"
+}

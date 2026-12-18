@@ -1,0 +1,25 @@
+{
+  "id": "H-005",
+  "tipo": "holgura_mantencion",
+  "severidad": "baja",
+  "elementos": [
+    "GID_DUCTO_N2",
+    "GID_VIGA_N2"
+  ],
+  "especialidades": [
+    "estructura",
+    "clima"
+  ],
+  "piso": "N2",
+  "posicion": [
+    15.2,
+    2.0,
+    6.1
+  ],
+  "evidencia": {
+    "distancia_m": 0.03,
+    "minimo_m": 0.1
+  },
+  "responsable": "clima",
+  "estado": "enviado"
+}

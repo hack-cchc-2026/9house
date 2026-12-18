@@ -1,0 +1,24 @@
+{
+  "id": "H-002",
+  "tipo": "losa_sin_pasada",
+  "severidad": "alta",
+  "elementos": [
+    "GID_LOSA_N2",
+    "GID_DUCTO_VERTICAL_SHAFT_1"
+  ],
+  "especialidades": [
+    "estructura",
+    "clima"
+  ],
+  "piso": "N2",
+  "posicion": [
+    4.0,
+    8.2,
+    6.3
+  ],
+  "evidencia": {
+    "area_interseccion_m2": 0.18
+  },
+  "responsable": "estructura",
+  "estado": "propuesto"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "H-004",
+  "tipo": "muro_sobre_pilar",
+  "severidad": "media",
+  "elementos": [
+    "GID_MURO_N1",
+    "GID_PILAR_B4"
+  ],
+  "especialidades": [
+    "arquitectura",
+    "estructura"
+  ],
+  "piso": "N1",
+  "posicion": [
+    9.0,
+    12.0,
+    1.5
+  ],
+  "evidencia": {
+    "penetracion_m": 0.05
+  },
+  "responsable": "arquitectura",
+  "estado": "descartado",
+  "motivo": "El muro es de tabiquería y se termina contra el pilar; no es incompatibilidad."
+}

@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+jsonschema>=4.21
+python-dotenv>=1.0
+requests>=2.31
+ifcopenshell>=0.8
+ifcclash>=0.8
+anthropic>=0.40

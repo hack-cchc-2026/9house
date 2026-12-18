@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cambio.schema.json",
+  "title": "Cambio",
+  "type": "object",
+  "required": ["id", "origen", "autor", "texto", "elementos", "propiedad", "valor"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^C-[0-9]{3,}$"},
+    "origen": {"enum": ["whatsapp_audio", "whatsapp_texto", "nueva_revision", "web"]},
+    "autor": {"enum": ["arquitectura", "estructura", "clima", "coordinador"]},
+    "texto": {"type": "string"},
+    "elementos": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "propiedad": {"type": "string", "examples": ["altura_m", "cota_m", "ancho_m", "posicion_m"]},
+    "valor": {"type": ["number", "string", "array"]},
+    "revision": {"type": "string"},
+    "ambiguo": {"type": "boolean", "default": false},
+    "pregunta_aclaracion": {"type": "string"},
+    "hallazgos_generados": {"type": "array", "items": {"type": "string"}}
+  }
+}
