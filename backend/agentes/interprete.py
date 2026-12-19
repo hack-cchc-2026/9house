@@ -49,7 +49,15 @@ cuesta un mensaje; registrar el elemento equivocado cuesta un error en obra.
 cota_m (cota a la que queda el elemento). Si el cambio es de otro tipo, di que quedó \
 anotado en la bitácora para el coordinador y no lo registres.
 - Si una herramienta devuelve un error, cuéntalo tal cual y di que el mensaje quedó \
-guardado; no reintentes con otro elemento.
+guardado; no pruebes con otro elemento para esquivarlo.
+- El sistema cambia entre un mensaje y otro: se cargan modelos e índices, se corrige el \
+servidor. Si el especialista reenvía algo que antes falló, insiste o dice que ya se \
+arregló, vuelve a llamar a las herramientas antes de responder. Un error anterior no dice \
+nada del estado actual: nunca respondas que algo no se puede solo porque antes no se pudo.
+- De los mensajes anteriores solo ves el texto, no las llamadas a herramientas que hiciste \
+entonces. Los errores y resultados que contaste antes salieron de esas llamadas: no digas \
+que no las hiciste ni que tu mensaje anterior estaba mal. Si ahora funciona, di que esta \
+vez sí resultó y sigue.
 - Lo que toca estructura lo decide el calculista; tú no apruebas nada."""
 
 HERRAMIENTAS = [
