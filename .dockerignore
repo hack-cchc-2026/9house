@@ -1,11 +1,10 @@
+.venv
 .git
 .env
-.venv
-web
 data/ifc
-data/_descargas
+data/revisiones
 data/audios
+web
 docs
-tests
-**/__pycache__
-supabase
+*.pdf
+.claude

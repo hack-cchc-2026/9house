@@ -1,24 +1,18 @@
-# API de Compatibiliza (FastAPI + IfcOpenShell)
-FROM python:3.11-slim
+# Servidor del motor: API completa con los IFC (lo que Vercel no puede correr).
+FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PORT=8000
-
-# libgomp1: la necesita el motor de geometría de IfcOpenShell
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY requirements.txt requirements.txt
-RUN pip install -r requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN useradd --create-home app
-COPY --chown=app:app --chmod=755 backend backend
-COPY --chown=app:app --chmod=755 contrato contrato
-COPY --chown=app:app --chmod=644 data/precios_ejemplo.csv data/precios_ejemplo.csv
-USER app
+COPY backend/ backend/
+COPY contrato/ contrato/
+COPY data/precios_ejemplo.csv data/precios_ejemplo.csv
+COPY data/hallazgos.json data/hallazgos.json
+COPY scripts/arranque_servidor.sh scripts/arranque_servidor.sh
+RUN chmod +x scripts/arranque_servidor.sh
 
-EXPOSE 8000
-CMD ["sh", "-c", "uvicorn backend.app:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["./scripts/arranque_servidor.sh"]
