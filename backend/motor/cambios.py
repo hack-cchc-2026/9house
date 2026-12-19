@@ -143,9 +143,14 @@ def aplicar(cambio: dict, carpeta: Path | None = None) -> tuple[list[dict], str]
     if elemento is None:
         raise LookupError(f"No existe el elemento {cambio['elementos'][0]} en los modelos")
 
-    # Copia de la revisión en /tmp y cambio aplicado ahí
-    revision = cambio.get("revision") or f"{esp_cambio}-rev"
-    copia = Path(tempfile.mkdtemp(prefix="compatibiliza_")) / f"{revision}.ifc"
+    # Copia de la revisión: UN archivo fijo por especialidad en /tmp.
+    # El nombre lo pone el sistema (el texto del cliente, como "revision",
+    # jamás toca la ruta) y cada cambio sobrescribe el anterior, así /tmp
+    # no crece sin límite. ponytail: una revisión viva a la vez; si fase 6
+    # necesita historial, se versiona aquí.
+    carpeta_rev = Path(tempfile.gettempdir()) / "compatibiliza_rev"
+    carpeta_rev.mkdir(exist_ok=True)
+    copia = carpeta_rev / f"{esp_cambio}.ifc"
     shutil.copy(rutas[esp_cambio], copia)
     modelo = ifcopenshell.open(str(copia))
     elemento = modelo.by_guid(cambio["elementos"][0])

@@ -103,7 +103,10 @@ def recibir_cambio(cambio: dict):
         from jsonschema import Draft202012Validator
         _ESQUEMA_CAMBIO = Draft202012Validator(json.loads(
             (RAIZ / "contrato" / "cambio.schema.json").read_text(encoding="utf-8")))
-    cambio.setdefault("id", f"C-{repo.contar_cambios() + 1:03d}")
+    # El id lo pone siempre el servidor: uno del cliente podría pisar un
+    # cambio ya guardado. ponytail: dos POST simultáneos podrían chocar de
+    # id; con un coordinador aprobando de a uno, no pasa.
+    cambio["id"] = f"C-{repo.contar_cambios() + 1:03d}"
     errores = [e.message for e in _ESQUEMA_CAMBIO.iter_errors(cambio)]
     if errores:
         raise HTTPException(422, f"El cambio no cumple el contrato: {errores[0]}")
