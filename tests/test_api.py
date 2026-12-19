@@ -45,3 +45,15 @@ def test_aprobar_cambia_estado(cliente):
 
 def test_hallazgo_inexistente_da_404(cliente):
     assert cliente.post("/hallazgos/H-999/aprobar").status_code == 404
+
+
+def test_aprobar_registra_evento(cliente):
+    hid = cliente.get("/hallazgos").json()[-1]["id"]
+    cliente.post(f"/hallazgos/{hid}/aprobar")
+    ultimo = cliente.get("/eventos").json()[0]
+    assert ultimo["tipo"] == "hallazgo_aprobado"
+    assert ultimo["hallazgo_id"] == hid
+
+
+def test_health_informa_modo_memoria(cliente):
+    assert cliente.get("/health").json()["datos"] == "memoria"

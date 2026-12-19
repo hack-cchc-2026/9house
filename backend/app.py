@@ -1,41 +1,42 @@
 """API de Compatibiliza.
 
-Fase 0: devuelve los ejemplos del contrato para que la web y los agentes
-avancen sin esperar al motor. Cada pieza reemplaza su parte por la real.
+Fase 0: hallazgos desde Supabase (o desde memoria con los ejemplos del contrato
+si no hay llaves). Cada acción queda en la bitácora de eventos.
 """
-import json
-from pathlib import Path
+import os
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
-RAIZ = Path(__file__).resolve().parent.parent
-EJEMPLOS = RAIZ / "contrato" / "ejemplos"
+load_dotenv()
 
-app = FastAPI(title="Compatibiliza", version="0.0.1")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+from backend.db import crear_repo  # noqa: E402
 
+ORDEN_SEVERIDAD = {"alta": 0, "media": 1, "baja": 2}
+ORIGENES_WEB = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
 
-def _hallazgos_ejemplo() -> dict[str, dict]:
-    out = {}
-    for f in sorted(EJEMPLOS.glob("hallazgo_*.json")):
-        h = json.loads(f.read_text(encoding="utf-8"))
-        out[h["id"]] = h
-    return out
-
-
-# Estado en memoria mientras no exista Supabase (fase 1).
-HALLAZGOS = _hallazgos_ejemplo()
+app = FastAPI(title="Compatibiliza", version="0.1.0")
+app.add_middleware(CORSMiddleware, allow_origins=ORIGENES_WEB, allow_methods=["*"], allow_headers=["*"])
+repo = crear_repo()
 
 
 class Descarte(BaseModel):
-    motivo: str
+    motivo: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("motivo")
+    @classmethod
+    def sin_espacios_vacios(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Descartar exige un motivo")
+        return v
 
 
 @app.get("/health")
 def health():
-    return {"ok": True, "fase": 0}
+    return {"ok": True, "fase": 0, "datos": repo.modo}
 
 
 @app.get("/proyecto")
@@ -46,24 +47,26 @@ def proyecto():
 
 @app.get("/hallazgos")
 def hallazgos():
-    orden = {"alta": 0, "media": 1, "baja": 2}
-    return sorted(HALLAZGOS.values(), key=lambda h: (orden[h["severidad"]], h["id"]))
+    return sorted(repo.listar_hallazgos(), key=lambda h: (ORDEN_SEVERIDAD[h["severidad"]], h["id"]))
 
 
 @app.post("/hallazgos/{hid}/aprobar")
 def aprobar(hid: str):
-    h = HALLAZGOS.get(hid) or _404(hid)
-    h["estado"] = "aprobado"
+    h = repo.actualizar_hallazgo(hid, {"estado": "aprobado"}) or _404(hid)
+    repo.registrar_evento("hallazgo_aprobado", "coordinador", hid)
     return h
 
 
 @app.post("/hallazgos/{hid}/descartar")
 def descartar(hid: str, body: Descarte):
-    h = HALLAZGOS.get(hid) or _404(hid)
-    if not body.motivo.strip():
-        raise HTTPException(422, "Descartar exige un motivo")
-    h["estado"], h["motivo"] = "descartado", body.motivo
+    h = repo.actualizar_hallazgo(hid, {"estado": "descartado", "motivo": body.motivo}) or _404(hid)
+    repo.registrar_evento("hallazgo_descartado", "coordinador", hid, {"motivo": body.motivo})
     return h
+
+
+@app.get("/eventos")
+def eventos(limite: int = 50):
+    return repo.listar_eventos(min(max(limite, 1), 200))
 
 
 def _404(hid: str):
