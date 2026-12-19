@@ -30,6 +30,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 from backend.app import app  # noqa: E402
 
 c = TestClient(app)
+if os.getenv("API_KEY"):  # en modo --real los POST llevan la llave
+    c.headers.update({"X-Api-Key": os.environ["API_KEY"]})
 paso = 0
 
 
