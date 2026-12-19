@@ -33,6 +33,17 @@ PEDIR_ROL = ("Hola, soy Compatibiliza. Para registrarte en el proyecto responde 
              "Soy arquitecto, Soy calculista o Soy clima.")
 
 
+def coordinador_autorizado(telefono: str) -> bool:
+    """El rol coordinador recibe el resumen del proyecto: no basta con decir
+    "Soy coordinador", el teléfono tiene que estar en WHATSAPP_COORDINADORES
+    (lista separada por comas). El modo simulado no sale a WhatsApp: pasa."""
+    if telefono.startswith(SIMULADO):
+        return True
+    permitidos = {whatsapp.normalizar(t) for t in os.getenv("WHATSAPP_COORDINADORES", "").split(",")
+                  if t.strip()}
+    return telefono in permitidos
+
+
 def _ahora() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -206,6 +217,10 @@ class Canal:
 
         # 1. Registro: el QR deja escrito "Soy calculista"
         nuevo_rol = whatsapp.rol_declarado(texto) if (rol is None or _DICE_ROL.match(texto)) else None
+        if nuevo_rol == "coordinador" and not coordinador_autorizado(telefono):
+            log.warning("Intento de registrarse como coordinador desde un teléfono no autorizado")
+            return responder("El rol de coordinador solo se asigna desde el proyecto. " + PEDIR_ROL,
+                             "bienvenida")
         if nuevo_rol:
             self._repo.registrar_especialista(nuevo_rol, telefono, datos.get("nombre") or None)
             self._repo.registrar_evento("especialista_registrado", nuevo_rol, detalle={"canal": "whatsapp"})
