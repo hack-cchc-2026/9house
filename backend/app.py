@@ -91,5 +91,49 @@ def eventos(limite: int = 50):
     return repo.listar_eventos(min(max(limite, 1), 200))
 
 
+_ESQUEMA_CAMBIO = None
+
+
+@app.post("/cambios", dependencies=[Depends(exigir_llave)])
+def recibir_cambio(cambio: dict):
+    """Aplica un cambio del contrato en una copia del modelo y devuelve
+    los hallazgos nuevos. La geometría corre donde estén los IFC."""
+    global _ESQUEMA_CAMBIO
+    if _ESQUEMA_CAMBIO is None:
+        from jsonschema import Draft202012Validator
+        _ESQUEMA_CAMBIO = Draft202012Validator(json.loads(
+            (RAIZ / "contrato" / "cambio.schema.json").read_text(encoding="utf-8")))
+    # El id lo pone siempre el servidor: uno del cliente podría pisar un
+    # cambio ya guardado. ponytail: dos POST simultáneos podrían chocar de
+    # id; con un coordinador aprobando de a uno, no pasa.
+    cambio["id"] = f"C-{repo.contar_cambios() + 1:03d}"
+    errores = [e.message for e in _ESQUEMA_CAMBIO.iter_errors(cambio)]
+    if errores:
+        raise HTTPException(422, f"El cambio no cumple el contrato: {errores[0]}")
+
+    if not (DATOS / "ifc").exists() or not any((DATOS / "ifc").rglob("*.ifc")):
+        raise HTTPException(503, "Este despliegue no tiene los IFC: el cambio en vivo corre en la API con modelos")
+
+    from backend.motor import cambios as motor_cambios  # import pesado, solo aquí
+    try:
+        nuevos, copia = motor_cambios.aplicar(cambio)
+    except (ValueError, LookupError) as e:
+        raise HTTPException(422, str(e))
+
+    # Ids que siguen a los existentes
+    base = max((int(h["id"][2:]) for h in repo.listar_hallazgos()), default=0)
+    for i, h in enumerate(nuevos, 1):
+        h["id"] = f"H-{base + i:03d}"
+    cambio["hallazgos_generados"] = [h["id"] for h in nuevos]
+
+    repo.insertar_hallazgos(nuevos)
+    repo.guardar_cambio(cambio)
+    repo.registrar_evento("cambio_aplicado", cambio["autor"], None,
+                          {"cambio_id": cambio["id"], "revision": cambio.get("revision"),
+                           "hallazgos_nuevos": len(nuevos), "copia": copia})
+    afectados = sorted({h["responsable"] for h in nuevos})
+    return {"cambio": cambio, "hallazgos": nuevos, "afectados": afectados}
+
+
 def _404(hid: str):
     raise HTTPException(404, f"No existe el hallazgo {hid}")

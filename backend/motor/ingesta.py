@@ -25,8 +25,8 @@ def carpeta_modelos() -> Path:
     return RAIZ / "data" / "ifc" / "original"
 
 
-def cargar(carpeta: Path | None = None) -> dict[str, ifcopenshell.file]:
-    """{especialidad: modelo} del edificio de oficinas (variante hormigón)."""
+def rutas_modelos(carpeta: Path | None = None) -> dict[str, Path]:
+    """{especialidad: ruta del IFC} del edificio de oficinas (variante hormigón)."""
     carpeta = carpeta or carpeta_modelos()
     rutas: dict[str, list[Path]] = {}
     for p in sorted(carpeta.rglob("*.ifc")):
@@ -40,8 +40,13 @@ def cargar(carpeta: Path | None = None) -> dict[str, ifcopenshell.file]:
         # "Revit" desempata entre las exportaciones Archicad y Revit del mismo edificio
         return sum(m in p.name for m in ("Office", "Concrete", "BuildingPermit", "Revit"))
 
-    return {esp: ifcopenshell.open(str(max(archivos, key=puntaje)))
-            for esp, archivos in rutas.items()}
+    return {esp: max(archivos, key=puntaje) for esp, archivos in rutas.items()}
+
+
+def cargar(carpeta: Path | None = None) -> dict[str, ifcopenshell.file]:
+    """{especialidad: modelo abierto}."""
+    return {esp: ifcopenshell.open(str(ruta))
+            for esp, ruta in rutas_modelos(carpeta).items()}
 
 
 def _nombre_piso(crudo: str) -> str:
