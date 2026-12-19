@@ -7,7 +7,7 @@ PIP := .venv/bin/pip
 instalar: ## Crea .venv (Python 3.11+) e instala dependencias de backend y web
 	test -d .venv || python3.11 -m venv .venv
 	$(PIP) install -q --upgrade pip
-	$(PIP) install -q -r backend/requirements-dev.txt
+	$(PIP) install -q -r requirements-dev.txt
 	test ! -f web/package.json || (cd web && npm install)
 
 validar: ## Valida los ejemplos del contrato contra sus esquemas

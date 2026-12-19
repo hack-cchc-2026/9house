@@ -11,8 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY backend/requirements.txt backend/requirements.txt
-RUN pip install -r backend/requirements.txt
+COPY requirements.txt requirements.txt
+RUN pip install -r requirements.txt
 
 RUN useradd --create-home app
 COPY --chown=app:app --chmod=755 backend backend
