@@ -1,0 +1,51 @@
+{
+ "nombre": "BIM4LCA oficinas (hormigón)",
+ "carpeta": "data/ifc/original",
+ "pisos": [
+  "Sea Level",
+  "Fundación",
+  "SS",
+  "N1",
+  "N2a",
+  "N2",
+  "N3",
+  "N4",
+  "N5",
+  "Techo"
+ ],
+ "especialidades": {
+  "arquitectura": {
+   "IfcWall": 589,
+   "IfcSlab": 63,
+   "IfcCovering": 75,
+   "IfcColumn": 345,
+   "IfcBeam": 8
+  },
+  "clima": {
+   "IfcDuctSegment": 4253,
+   "IfcDuctFitting": 3087,
+   "IfcAirTerminal": 838
+  },
+  "estructura": {
+   "IfcBeam": 211,
+   "IfcColumn": 179,
+   "IfcSlab": 772,
+   "IfcWall": 371
+  }
+ },
+ "modelos": [
+  {
+   "especialidad": "arquitectura",
+   "url": "/modelos/arquitectura.glb"
+  },
+  {
+   "especialidad": "clima",
+   "url": "/modelos/clima.glb"
+  },
+  {
+   "especialidad": "estructura",
+   "url": "/modelos/estructura.glb"
+  }
+ ],
+ "indice": "/modelos/indice.json"
+}

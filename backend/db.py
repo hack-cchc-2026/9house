@@ -38,6 +38,14 @@ def cargar_ejemplos(prefijo: str) -> list[dict]:
             for f in sorted(EJEMPLOS.glob(f"{prefijo}_*.json"))]
 
 
+def hallazgos_iniciales() -> list[dict]:
+    """Los detectados por el motor (scripts/detectar.py) si existen; si no, los ejemplos."""
+    detectados = RAIZ / "data" / "hallazgos.json"
+    if detectados.exists():
+        return json.loads(detectados.read_text(encoding="utf-8"))
+    return cargar_ejemplos("hallazgo")
+
+
 def _ahora() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -46,7 +54,7 @@ class RepoMemoria:
     modo = "memoria"
 
     def __init__(self) -> None:
-        self._hallazgos = {h["id"]: h for h in cargar_ejemplos("hallazgo")}
+        self._hallazgos = {h["id"]: h for h in hallazgos_iniciales()}
         self._eventos: list[dict] = []
 
     def listar_hallazgos(self) -> list[dict]:

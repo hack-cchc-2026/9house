@@ -4,6 +4,14 @@ Una línea de contexto, la decisión y por qué. Lo más nuevo arriba.
 
 | Fecha y hora | Decisión | Por qué |
 | --- | --- | --- |
+| Sáb 19, 02:10 | `.glb` por especialidad con trimesh (nodo = GlobalId), servidos estáticos desde `web/public/modelos/` | El wheel de pip no trae IfcConvert ni serializador glTF; 47 MB totales caben en el repo y en Vercel, sin bucket ni URLs firmadas en la ruta crítica. El visor resalta buscando el nodo por GlobalId |
+| Sáb 19, 02:00 | Llave compartida opcional (`API_KEY` + header `X-Api-Key`) en aprobar/descartar y `/eventos` | La API desplegada es pública: sin esto cualquiera aprueba hallazgos. Sin la variable queda abierta (desarrollo y pruebas); JWT por rol cuando haya más de un coordinador |
+| Sáb 19, 01:40 | `RepoMemoria` y `make sembrar` cargan `data/hallazgos.json` (motor) si existe, si no los ejemplos | La detección real llega igual a la web con o sin Supabase; una sola fuente para memoria y siembra |
+| Sáb 19, 01:00 | Fase 1 detecta solo cruces estructura×clima (`viga_ducto`, `losa_sin_pasada`, `holgura_mantencion`) | Son los únicos donde intersección = incompatibilidad; un muro que envuelve a su pilar o un cielo junto a un ducto son legítimos y llenarían la bandeja de falsos positivos. Los otros tres tipos son reglas con criterio (fase 2) |
+| Sáb 19, 01:00 | Cañerías (26.000 `IfcPipe*` del IFC de HVAC) fuera de la detección | Son red sanitaria/calefacción, no clima; triplican el tiempo de geometría sin aportar a los seis tipos |
+| Sáb 19, 01:00 | `ifcopenshell.geom.tree` directo (backend `opencascade.trianglebvh`), no el CLI de ifcclash | Es el mismo motor que usa ifcclash por dentro, con acceso a penetración, puntos y pares sin parsear su JSON |
+| Sáb 19, 01:00 | Detección offline (`scripts/detectar.py` → `data/hallazgos.json`); la API solo sirve resultados | El IFC de clima pesa 329 MB; la demo precalcula (CLAUDE.md §8) y el backend desplegado no necesita IfcOpenShell en fase 1 |
+| Sáb 19, 01:00 | El piso de un hallazgo se deduce por cota Z contra los pisos de arquitectura | El IFC de estructura declara un solo piso "Unknown": la contención espacial no sirve ahí |
 | Sáb 19, 01:00 | API y web en Vercel (dos proyectos: `compatibiliza-api` en la raíz, `compatibiliza-web` en `web/`) en lugar de Railway | La prueba de Railway venció; Vercel corre FastAPI como función (IfcOpenShell cabe en el límite de 500 MB) y ya teníamos la cuenta. El Dockerfile queda para mover la API a un contenedor si la verificación de alternativas pasa los 60 s |
 | Sáb 19, 01:00 | Supabase en la cuenta de Wingsoft (plan Pro), región us-east-2, mismo lado que Vercel (iad1) | Lo creó Danilo; la API y la base quedan cerca y la latencia entre ambas es baja |
 | Sáb 19, 01:00 | Un solo `requirements.txt` en la raíz | Vercel lo lee desde la raíz y no acepta `-r`; Docker y `make instalar` usan el mismo archivo |

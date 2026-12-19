@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dotenv import load_dotenv  # noqa: E402
 from supabase import create_client  # noqa: E402
 
-from backend.db import PROYECTO_DEMO, cargar_ejemplos  # noqa: E402
+from backend.db import PROYECTO_DEMO, cargar_ejemplos, hallazgos_iniciales  # noqa: E402
 
 
 def main() -> None:
@@ -28,7 +28,7 @@ def main() -> None:
 
     hallazgos = [{"id": h["id"], "proyecto_id": pid, "tipo": h["tipo"], "severidad": h["severidad"],
                   "estado": h["estado"], "responsable": h.get("responsable"), "piso": h.get("piso"),
-                  "datos": h} for h in cargar_ejemplos("hallazgo")]
+                  "datos": h} for h in hallazgos_iniciales()]
     db.table("hallazgos").upsert(hallazgos, on_conflict="proyecto_id,id").execute()
 
     cambios = [{"id": c["id"], "proyecto_id": pid, "origen": c["origen"], "autor": c["autor"],

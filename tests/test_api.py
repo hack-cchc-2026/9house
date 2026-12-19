@@ -27,7 +27,8 @@ def test_health_responde(cliente):
 
 def test_hallazgos_ordenados_por_severidad(cliente):
     hallazgos = cliente.get("/hallazgos").json()
-    assert len(hallazgos) == 6
+    # ejemplos del contrato o los detectados por el motor, según exista data/hallazgos.json
+    assert len(hallazgos) >= 6
     rangos = [ORDEN_SEVERIDAD[h["severidad"]] for h in hallazgos]
     assert rangos == sorted(rangos)
 
@@ -59,3 +60,13 @@ def test_aprobar_registra_evento(cliente):
 
 def test_health_informa_modo_memoria(cliente):
     assert cliente.get("/health").json()["datos"] == "memoria"
+
+
+def test_con_api_key_los_cambios_exigen_header(cliente, monkeypatch):
+    import backend.app as modulo
+    monkeypatch.setattr(modulo, "API_KEY", "secreta")
+    hid = cliente.get("/hallazgos").json()[0]["id"]
+    assert cliente.post(f"/hallazgos/{hid}/aprobar").status_code == 401
+    assert cliente.get("/eventos").status_code == 401
+    r = cliente.post(f"/hallazgos/{hid}/aprobar", headers={"X-Api-Key": "secreta"})
+    assert r.status_code == 200
