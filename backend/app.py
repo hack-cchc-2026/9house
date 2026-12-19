@@ -159,8 +159,12 @@ def verificar_alternativa(hid: str, alternativa: dict):
     # El resultado queda en la alternativa del hallazgo (por id, o por acción)
     alternativas = list(hallazgo.get("alternativas") or [])
     clave = alternativa.get("id")
-    verificada = {**alternativa,
-                  "requiere": alternativa.get("requiere", "coordinador"),
+    # Solo campos del servidor: los parámetros son los que el motor usó de
+    # verdad (dz calculado incluido) y "requiere" lo fija el catálogo (las
+    # acciones verificables son todas de coordinador), no el cliente.
+    verificada = {"accion": resultado["accion"],
+                  "parametros": resultado["parametros"],
+                  "requiere": "coordinador",
                   "choques_nuevos": resultado["choques_nuevos"],
                   "resuelve": resultado["resuelve"]}
     idx = next((i for i, a in enumerate(alternativas)

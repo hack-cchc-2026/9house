@@ -10,6 +10,8 @@ altura mínima cuando se baja un cielo. Nada se persiste aquí.
 """
 from __future__ import annotations
 
+import math
+import threading
 from pathlib import Path
 
 from .choques import TIPOS_POR_ESPECIALIDAD
@@ -25,6 +27,11 @@ ACCIONES = {
     "bajar_cielo": ("arquitectura", -1),
 }
 HOLGURA_M = 0.05  # aire que se deja al despejar un choque
+DESPLAZAMIENTO_MAX_M = 10.0
+# Las verificaciones van de a una: mutan el modelo cacheado y lo restauran,
+# y dos a la vez se pisarían el placement. ponytail: un lock global basta
+# para la demo; paralelismo real = copias por request.
+_CANDADO = threading.Lock()
 
 
 def _dz_automatico(accion: str, caja_movil, caja_fija) -> float:
@@ -48,6 +55,9 @@ def verificar(hallazgo: dict, alternativa: dict, carpeta: Path | None = None) ->
     dx = float(params.get("dx_m", 0))
     dy = float(params.get("dy_m", 0))
     dz = float(params.get("dz_m", 0))
+    # NaN/inf romperían la geometría en silencio y el resultado saldría "resuelve"
+    if not all(math.isfinite(v) and abs(v) <= DESPLAZAMIENTO_MAX_M for v in (dx, dy, dz)):
+        raise ValueError(f"Desplazamiento no finito o mayor a {DESPLAZAMIENTO_MAX_M} m")
     if signo is not None:
         dz = signo * abs(dz)
 
@@ -82,22 +92,23 @@ def verificar(hallazgo: dict, alternativa: dict, carpeta: Path | None = None) ->
     # así que restaurar es reasignar el original en el finally.
     modelo = abrir(rutas[esp_objetivo])
     elemento = modelo.by_guid(gid_movil)
-    placement_original = elemento.ObjectPlacement.RelativePlacement
-    _desplazar(modelo, elemento, dx, dy, dz)
-    try:
-        # Choques del elemento movido contra TODO lo cercano, las tres
-        # especialidades (la propia también: un ducto puede chocar otro ducto).
-        lo, hi = _caja_elemento(modelo, elemento)
-        grupos, modelos = [], {}
-        for esp, ruta in rutas.items():
-            m = abrir(ruta)
-            modelos[esp] = m
-            cerca = candidatos_cerca(m, TIPOS_POR_ESPECIALIDAD[esp], lo, hi,
-                                     excluir={gid_movil})
-            grupos.append((m, cerca))
-        choques = choques_entre(modelo, elemento, grupos)
-    finally:
-        elemento.ObjectPlacement.RelativePlacement = placement_original
+    with _CANDADO:
+        placement_original = elemento.ObjectPlacement.RelativePlacement
+        _desplazar(modelo, elemento, dx, dy, dz)
+        try:
+            # Choques del elemento movido contra TODO lo cercano, las tres
+            # especialidades (la propia también: un ducto puede chocar otro ducto).
+            lo, hi = _caja_elemento(modelo, elemento)
+            grupos, modelos = [], {}
+            for esp, ruta in rutas.items():
+                m = abrir(ruta)
+                modelos[esp] = m
+                cerca = candidatos_cerca(m, TIPOS_POR_ESPECIALIDAD[esp], lo, hi,
+                                         excluir={gid_movil})
+                grupos.append((m, cerca))
+            choques = choques_entre(modelo, elemento, grupos)
+        finally:
+            elemento.ObjectPlacement.RelativePlacement = placement_original
 
     pisos = tabla_pisos(modelos)
     resuelve = not any(c["gid"] in otros for c in choques)
