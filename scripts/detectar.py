@@ -45,7 +45,10 @@ def main():
                   if m.by_type(c)}
             for esp, m in modelos.items()
         },
-        "modelos": [],  # URLs de los .glb para el visor (pendiente IfcConvert)
+        "modelos": [{"especialidad": esp, "url": f"/modelos/{esp}.glb"}
+                    for esp in sorted(modelos)
+                    if (RAIZ / "web/public/modelos" / f"{esp}.glb").exists()],
+        "indice": "/modelos/indice.json",
     }
     (RAIZ / "data/proyecto.json").write_text(
         json.dumps(proyecto, ensure_ascii=False, indent=1), encoding="utf-8")

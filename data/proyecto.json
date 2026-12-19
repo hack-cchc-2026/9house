@@ -33,5 +33,19 @@
    "IfcWall": 371
   }
  },
- "modelos": []
+ "modelos": [
+  {
+   "especialidad": "arquitectura",
+   "url": "/modelos/arquitectura.glb"
+  },
+  {
+   "especialidad": "clima",
+   "url": "/modelos/clima.glb"
+  },
+  {
+   "especialidad": "estructura",
+   "url": "/modelos/estructura.glb"
+  }
+ ],
+ "indice": "/modelos/indice.json"
 }
