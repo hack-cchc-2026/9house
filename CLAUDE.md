@@ -142,7 +142,8 @@ Endpoints (FastAPI, todos en JSON):
 | `GET /hallazgos` | 1 | Lista de hallazgos del contrato |
 | `POST /hallazgos/{id}/aprobar` y `/descartar` | 3 | Cambia estado; descartar exige `motivo` |
 | `POST /cambios` | 5 | Recibe un cambio estructurado, genera la revisión y devuelve hallazgos nuevos |
-| `POST /hallazgos/{id}/alternativas` | 6 | El agente propone alternativas del catálogo |
+| `POST /hallazgos/{id}/redactar` y `POST /hallazgos/redactar` | 3 | El agente redactor llena `observacion` y `consulta` (RDI); el lote está acotado a 25 |
+| `POST /hallazgos/{id}/alternativas` | 6 | El agente propone alternativas del catálogo; el motor las verifica y costea si hay IFC |
 | `POST /hallazgos/{id}/verificar` | 6 | El motor aplica una alternativa en una copia y devuelve choques nuevos |
 | `GET /informe.pdf`, `GET /hallazgos.bcf` | 8 | Informe y exportación BCF |
 | `POST /webhooks/whatsapp` | 4–5 | Mensajes, audios y fotos entrantes (Twilio, firma validada) |

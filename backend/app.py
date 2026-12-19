@@ -258,6 +258,77 @@ def borrar_especialistas():
     return {"borrados": borrados}
 
 
+# ----------------------------------------------------------------------- Agentes
+
+class Lote(BaseModel):
+    ids: list[str] | None = Field(default=None, max_length=25)
+    limite: int = Field(default=10, ge=1, le=25)
+
+
+def _redactar(h: dict, forzar: bool = False) -> dict:
+    """Redacta y guarda. Idempotente: lo ya redactado se devuelve tal cual,
+    así repetir el pedido no gasta ni pisa un texto ya revisado."""
+    if h.get("observacion") and h.get("consulta") and not forzar:
+        return h
+    from backend.agentes import redactor
+    textos, origen = redactor.redactar(h)
+    # actualizar_hallazgo relee la fila y mezcla solo estos campos: una
+    # aprobación hecha mientras el modelo escribía no se pierde.
+    nuevo = repo.actualizar_hallazgo(h["id"], textos) or _404(h["id"])
+    repo.registrar_evento("hallazgo_redactado", "agente", h["id"],
+                          {"origen": origen, "requiere_revision": textos["requiere_revision"]})
+    return nuevo
+
+
+@app.post("/hallazgos/redactar", dependencies=[Depends(exigir_llave)])
+def redactar_lote(body: Lote):
+    """Redacta un lote acotado: los `ids` pedidos o, sin ellos, los `limite`
+    primeros sin redactar por prioridad. Nunca los mil de una vez."""
+    todos = hallazgos()
+    if body.ids:
+        pedidos = set(body.ids)
+        elegidos = [h for h in todos if h["id"] in pedidos]
+    else:
+        elegidos = [h for h in todos if h["estado"] == "propuesto" and not h.get("consulta")][:body.limite]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=4) as grupo:  # tope de llamadas simultáneas al modelo
+        return {"redactados": list(grupo.map(_redactar, elegidos))}
+
+
+@app.post("/hallazgos/{hid}/redactar", dependencies=[Depends(exigir_llave)])
+def redactar_hallazgo(hid: str, forzar: bool = False):
+    """El agente redactor escribe la observación y la consulta (RDI)."""
+    return _redactar(repo.obtener_hallazgo(hid) or _404(hid), forzar)
+
+
+@app.post("/hallazgos/{hid}/alternativas", dependencies=[Depends(exigir_llave)])
+def proponer_alternativas(hid: str, forzar: bool = False):
+    """El agente propone alternativas del catálogo cerrado; el motor verifica
+    y costea las aplicables si este despliegue tiene los IFC. Lo que toca
+    estructura queda como propuesta para el calculista, con su precio unitario."""
+    h = repo.obtener_hallazgo(hid) or _404(hid)
+    if h.get("alternativas") and not forzar:
+        return h
+    from backend.agentes import alternativas as agente
+    from backend.motor import costos
+    propuestas, origen = agente.proponer(h)
+    for alt in propuestas:
+        if not agente.CATALOGO[alt["accion"]][1]:  # no verificable: solo precio de lista
+            alt["costo_clp"] = costos.costo_alternativa(alt["accion"])["costo_clp"]
+    repo.actualizar_hallazgo(hid, {"alternativas": propuestas})
+    repo.registrar_evento("alternativas_propuestas", "agente", hid,
+                          {"origen": origen, "acciones": [a["accion"] for a in propuestas]})
+
+    hay_ifc = (DATOS / "ifc").exists() and any((DATOS / "ifc").rglob("*.ifc"))
+    for alt in propuestas if hay_ifc else []:
+        if agente.CATALOGO[alt["accion"]][1]:
+            try:  # una que falla no bota a las demás: queda sin verificar
+                verificar_alternativa(hid, {"id": alt["id"], "accion": alt["accion"], "parametros": {}})
+            except HTTPException as e:
+                log.warning("No se pudo verificar %s de %s: %s", alt["id"], hid, e.detail)
+    return repo.obtener_hallazgo(hid)
+
+
 @app.get("/hallazgos.bcf")
 def exportar_bcf(limite: int = 100):
     """Los hallazgos activos como BCF 2.1, listos para cualquier visor BCF."""
