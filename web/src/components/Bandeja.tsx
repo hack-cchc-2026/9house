@@ -85,7 +85,8 @@ export function Bandeja() {
           <TarjetaDecision key={actual.clave} grupo={actual} ocupado={ocupado}
             alAprobar={() => resolver(actual, aprobarHallazgo, `Aprobado. ${nombreEspecialidad(actual.responsable)} recibirá la consulta.`)}
             alDescartar={(motivo) => resolver(actual, (id) => descartarHallazgo(id, motivo), "Descartado. Quedó anotado el motivo.")}
-            alVerEn3D={() => visorRef.current?.scrollIntoView({ behavior: "smooth" })} />
+            alVerEn3D={() => visorRef.current?.scrollIntoView({ behavior: "smooth" })}
+            alActualizar={(nuevo) => setHallazgos((lista) => lista.map((h) => (h.id === nuevo.id ? nuevo : h)))} />
         ) : (
           <Vacio filtro={filtro} />
         )}
