@@ -24,11 +24,11 @@ make api                        # http://localhost:8000/docs
 ## 3. Web
 
 ```bash
-cp web/.env.example web/.env.local   # NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+cp web/.env.example web/.env.local   # API_URL=http://localhost:8000 y API_KEY (la misma del .env)
 make web                             # http://localhost:3000/app
 ```
 
-Para apuntar a la API en línea: `NEXT_PUBLIC_API_BASE_URL=https://compatibiliza-api.vercel.app`.
+El navegador nunca habla directo con la API: llama a `/api/*` de la propia web, que reenvía con la llave. Para usar la API en línea desde tu máquina: `API_URL=https://compatibiliza-api.vercel.app`.
 
 ## 4. Datos IFC
 

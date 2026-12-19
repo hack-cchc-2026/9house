@@ -17,7 +17,8 @@ export interface Hallazgo {
   consulta?: string;
 }
 
-export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
+// El navegador habla con /api (route handler de Next), que reenvía a la API con la llave.
+export const API_BASE_URL = "/api";
 
 async function pedir<T>(ruta: string, init?: RequestInit): Promise<T> {
   const r = await fetch(`${API_BASE_URL}${ruta}`, {
