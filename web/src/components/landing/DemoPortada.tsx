@@ -18,12 +18,12 @@ export function DemoPortada() {
           </span>
           <span className="text-sm tabular-nums text-tenue">0:09</span>
         </div>
-        <p className="mt-3 text-lg leading-snug">“Bajamos la viga del eje C del piso 3 a 70&nbsp;cm.”</p>
+        <p className="mt-3 text-lg leading-snug">“La viga del eje 3 entre D y E del piso 3 la subimos a 70&nbsp;cm.”</p>
       </div>
 
       <div className="paso-portada rounded-2xl border-2 border-alerta bg-white p-4 [--retraso:1300ms]">
         <Corte />
-        <p className="mt-2 text-xl font-semibold">Ahora choca con 3 ductos de clima</p>
+        <p className="mt-2 text-xl font-semibold">Ahora choca con 4 ductos de clima</p>
       </div>
 
       <div className="paso-portada ml-auto max-w-sm rounded-2xl rounded-tr-sm bg-principal p-4 text-white [--retraso:2600ms]">

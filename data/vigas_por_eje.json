@@ -1,0 +1,2022 @@
+[
+ {
+  "elemento": "3tNALZ93T1XeYreLpIev79",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0$4ZFjYX5ECxbzn2WBrZQc",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "B-C",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2iBdn9bO94zwvL2nPkKbWF",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1Ke8psihX2Ev_mesN$KbzI",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1nQ6ndbLj7Zuo$jg24Nz6B",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0NQ4QOCq13QRZBQ_07Qw9K",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2EVvcOvvP2ug7lB8XKjqJe",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2PCQI8j0zBYuTcRhCVU50z",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "19dzDNn491TRJB3_N7CGpN",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3dGgN29_D44fO6IvZOfufY",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "J-K",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0dstR_tnr6H9dAGlJ5s7tO",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "24bAEMZNrDBf2WM7tF45M7",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "29cMXzgfD2UhfHHM$v2IHB",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.33,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "2jCSAQlsXBtfleQWJh03d7",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.33,
+  "largo_m": 2.26
+ },
+ {
+  "elemento": "2LnzfXhD91Ofi6W_hYgVSn",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.33,
+  "largo_m": 3.21
+ },
+ {
+  "elemento": "0QwBHTen95sRFfvVyueY64",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1hIkGTrv94He44DPVYZmB$",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1ohSpp5nP2MQCLrazSlFpz",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2Dr5SqERHCDwijVfeYTN88",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.33,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2WG57__cv2pxvztPh7IX0I",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.8
+ },
+ {
+  "elemento": "0WnxTtdi1FthCKnZGNtE9V",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "2J7KS9wtn87hLc_X4pobjg",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "0$TSK7lGXB8eVg4UMUEtVk",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "17DIcXiWj3EvCZSzorbifY",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.33,
+  "largo_m": 5.85
+ },
+ {
+  "elemento": "2xNsPTrlz4qQ0vwyTNUxLc",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0Yll4oLaX9mvdtYZ21Eh2a",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2CurlHZU5C8xJ$BfXt2MTB",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1$3ob$ABn7Fu63ZGg$w_Aw",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.33,
+  "largo_m": 5.86
+ },
+ {
+  "elemento": "3MZD01pib6tBybG8PAOEOV",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "3C_qcBgdHAKBQZISdJwMFx",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.0,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "0V$A$kMCP0z8zevZlanEYY",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2$ITKLBDLBX9EU$cvkxMh5",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "B-C",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0jNj6EObb80PdFugz$c8nN",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3WstNftWH1guRgqC$ATPrI",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2mif8clfTDXhjC8s58yrfM",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0JudOmGP16PhhhTRNBeHKI",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "04Nmu6PS92ywMFCBrh9oRS",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0dQUslxSP7CwTk7eYvdcb9",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0RJwXtDsrEEPi7NUvkBbmn",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3lRjnV_Ub6gfAm3jPI9kVZ",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "J-K",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3mlnSReQX2IOzYwNw7zQaV",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.13,
+  "piso": "N2",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1z4mpMEizDKR0Oqe4$6esl",
+  "tipo": "viga",
+  "eje": "B",
+  "tramo": "Q",
+  "distancia_eje_m": 0.02,
+  "piso": "N2",
+  "alto_m": 0.33,
+  "largo_m": 0.17
+ },
+ {
+  "elemento": "3POFCfoy97D9yB0L5QLbS7",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3e0MEwCpH0oewkaZ41_ZUE",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "B-C",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.57
+ },
+ {
+  "elemento": "1As_HDhjv1YfqB4We2yHy3",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.57
+ },
+ {
+  "elemento": "3G21NCQl584xfd$M2VhNBL",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2aGqTHHS14Y8uq8mKmFrqn",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "00I3GTYH5FffgDHyKZNh$2",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0gkEzBL9HEuPkMVpeT8cI6",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2q9CrtBFjERO8Z1dEwXtoQ",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0ZPcU3Avn3ufIaTcv8RORb",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2Ha91d8UTDIQiQ_HI315n6",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "J-K",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2lSjwwUCLB3RSQqmOzdXRh",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0LYat4p298QxM3_4SUcl6j",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "12BcAzB_jCuRqYC_Yw11yI",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.33,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "0sQDZHOZ9ABO5IjfSY4wRo",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.33,
+  "largo_m": 2.26
+ },
+ {
+  "elemento": "3YvxCd1kHC0uMFQ2htPpej",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.33,
+  "largo_m": 3.21
+ },
+ {
+  "elemento": "0Yn7vGwN94bhxOJCKacy_b",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0aXpbaGvTCuewnykr0dxeH",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2uoXLz07X3rQCCyD$Wxi3M",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1f1N6lP_P9HOz0KHahkwS0",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.33,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2DrgxaYX53yBwP4$v$gJgx",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.8
+ },
+ {
+  "elemento": "1fkfGOwpv2sBXdYrS4UXTS",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "3gPa6mwB50xBKHysCA98Kv",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "1WPGO4aTHF2OsaEtuaAS$8",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "1s9cxuX5b0zuiz1ROfb1C2",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.33,
+  "largo_m": 5.85
+ },
+ {
+  "elemento": "3wgqxzTAL8aQUQ6O3yMJFa",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1ny_L1JMT5oO_X2YzTTOMS",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2fxUeuw2DF8uwcAq4k62Wr",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2cC0lhm516Xf0gcrYMui1l",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.33,
+  "largo_m": 5.86
+ },
+ {
+  "elemento": "15GrqMaJj2bBScyFFy0w04",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "1PZslpCg9BVRNyET9MAdUV",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.0,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "3sUNm1O39Fwggl$FpcEJSN",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3twlj9qAz9Q9DOKE3oOuUZ",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "B-C",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.57
+ },
+ {
+  "elemento": "3XsxYoKi54MOyW8oO7T3hP",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.57
+ },
+ {
+  "elemento": "3VNRh8q6r3BwlZ4E8duHc5",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3hFMYDceP9EhY7pU23b1Z9",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2UMa9h0I5ClRP_ebw_kHJ0",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0i5LGH1ALAw9RTBlVvcDBy",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "37Bq5Nh09BCfZOAFKO7kQS",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0JItrxJ59Ahf57gjnUCSo2",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3iESVn_zX7nPeSgyAQASF9",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "J-K",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1rmnf3nb99vfhl4HlU3so5",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.13,
+  "piso": "N2a",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2sjJPrNVv15vVpUREHRPoI",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2T2DvXUyP4i98xJv7zMVxY",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "B-C",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3mttQiibj8m8apLYa4iE5q",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3ttvGB0mn26gfCCBdZCQoU",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "37rHctYcf91xQTfDUl9Ido",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0h_xQ4LvP5eP4W6VSpJDBp",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1GCeO_b9b0x9kTOXMmgqs_",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "107V89ifD19RPxoBmU_$y4",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0KshcTNnz0zQUR319$rxTE",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0zZsJlvL13qxGywa8m6Hpi",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "J-K",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3JtrMUq9LEIxJIJCtl$ros",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "132Ed8WmrCgwMJxWgCfdDl",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "2_Jd4SomH6OAsbdW5OBhqA",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.33,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "2BeM79LfX2u953waNfp5j2",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.33,
+  "largo_m": 2.26
+ },
+ {
+  "elemento": "1KSJN3pIn1WRhsRw8vnOEo",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.33,
+  "largo_m": 3.21
+ },
+ {
+  "elemento": "0iwcUgA$L2JPLHIeWyvdjI",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2FvHn_ht5Fefun9ORpwXD0",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2z9Ny9oojB2wclU1wn5b2y",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2J2hHgT$zEOOoHrnWrA_yD",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.33,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0sxiJXST91pwrMetx_Ttvb",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.8
+ },
+ {
+  "elemento": "3ASKQVewHEXBmsVFoyZIVb",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "1nwfCrG$z0a82sQoGjDa4q",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "0caoXMo9nEwxakySYJRtZU",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "1LyXKJ$ujBbetSpJ2OYIQW",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.33,
+  "largo_m": 5.85
+ },
+ {
+  "elemento": "25wYLy6lnDwAJC7E8Wjk9Y",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0Z4gJ8sVL51Q0O8SZlvZ8E",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2bIGggCVD9uQxN_ncX0_KM",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3gx1sCnHfDqfFbow8jfdy$",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.33,
+  "largo_m": 5.86
+ },
+ {
+  "elemento": "3ottyJomrDohMNIAE3xxxN",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "1k07Nrk6v9eA6ADowsgmME",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.0,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "3g7Ai53bn0qP5PEnty5J5h",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0xQkaFYHz1L8Dc5FN9itkk",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "B-C",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2yB7ZNTKf4EAw457twBo6v",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "26k6$1IQv7OwVKIKROf0O4",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2koeP7Pxv6EBiwR2TFZtqf",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1z4wAItGfEjwPXhmB2ieHo",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1xjfrB3xbEfw_3XheEFEyX",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2KGRCLhZLA2uWKwg3LkeLF",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3uQ$UMhUL2sBFTHKCi_Pih",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2EI2UMZNvEC8l8qB$LYY58",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "J-K",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "09XKCIP1P9$xXZl_cEEcXV",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.13,
+  "piso": "N3",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1I_RXOpfr8_QkMnHqpcunk",
+  "tipo": "viga",
+  "eje": "B",
+  "tramo": "Q",
+  "distancia_eje_m": 0.02,
+  "piso": "N3",
+  "alto_m": 0.33,
+  "largo_m": 0.17
+ },
+ {
+  "elemento": "3zaSLPCPf19uL28QTB4Sve",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3rLuk9aLn78P3WdNEurFE7",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "B-C",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0acv0ZZYLBCO$rdWlI1yW1",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2pnjarqQ90TRQJCxIsPm4D",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2C5bv8oH16H9UtKGZ9wtg4",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1RVFTFTp54z8Yd$fegcEcG",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1x3_uwiQTEJvmpYCdnhl5u",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1CI63c_2H098DKZRyrCY_E",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3otiGiSwLC9R8ZFiNUrDEB",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2vUybDQWf3ARiKNr5E3SYB",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "J-K",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0eCgBrour8FfMAKe2yzGGr",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0ydIRDkqrA8wA3mOYq0sKw",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.87,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "1YfgGcuGj0Au6KRNLwwSen",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.33,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "1mHOgjbRr6FhhNOfk6Q042",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.33,
+  "largo_m": 2.26
+ },
+ {
+  "elemento": "2g_HjwxMj8hBNln2UiEsbq",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.33,
+  "largo_m": 3.21
+ },
+ {
+  "elemento": "0Afi_Ykr5DX99BYJoxGV2Y",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "0duygGmczCl99Hm2PwvobO",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "0Ey4duZs19ZBj_knRk6L6F",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "2X5QRY6YXDzhKY34osL$KY",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.33,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0bHABIHx554vin_mIBF9rD",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.8
+ },
+ {
+  "elemento": "1d4G781Y164xLNt665Q6HC",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 0.87,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "0ZSfDuBYHF9wnb0GqgK64z",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "3aPkh0oMrB_OHxDoqhrcHm",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "0T_NA4F_X4ZAtqaMsip9Zr",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "3GPGCHv652dAhQgKHHQKRE",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3$ry6l3791Dh_SRsp2o0pk",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1um1F_CVHFthLwah8$S5AK",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "04Y00F0rn4k9bALmZmJJaE",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 5.86
+ },
+ {
+  "elemento": "37vFt0_If30Qjg3Eofb8eT",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "3eNhEM8FrCQRClf$8gG9K$",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.0,
+  "piso": "N4",
+  "alto_m": 1.04,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "1Fi1sr7iv8Qge_G378dyRu",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "19izN_e$n9qOyq80Rkokkr",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "B-C",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2gEKVg94v7VOW8NrM9fJ7l",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "192lcITY5DQhh5lTT8BhE1",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0yYgxXXQL6gwitx0WA2g6Q",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2BmmBPamH9Xfiyi_5Tg9i9",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2hPKb21DL5_xfBrThXgBvf",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1tWs9$O2vDp8Woo0gCJ87u",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "3iBa$Bq5X6IPioCnHls5dP",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1MTxo1Eaj5LgiIOytLO0cS",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "J-K",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2KJPydkfb5eOlv9pgU3xYK",
+  "tipo": "viga",
+  "eje": "4",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.13,
+  "piso": "N4",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0TA9VUTyLDFgwmhVKNyKYk",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "C-H",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 30.36
+ },
+ {
+  "elemento": "2j_0HP9Uv3TeILz0bgf5P6",
+  "tipo": "viga",
+  "eje": "1",
+  "tramo": "H-J",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 12.09
+ },
+ {
+  "elemento": "0L4EB4hQXFKgm14njdLaZa",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.28
+ },
+ {
+  "elemento": "3TFglZX6b9UB0nSlDyst_$",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "C-J",
+  "distancia_eje_m": 0.0,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 42.19
+ },
+ {
+  "elemento": "2Y1WNxpYTARBQ1MF6rr6sZ",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.28
+ },
+ {
+  "elemento": "2RhGW0ESPAm8FrHZKumHjv",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.28
+ },
+ {
+  "elemento": "0iuP6WCWb6YwZllm4ctmF4",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "C-J",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 42.09
+ },
+ {
+  "elemento": "3y3rQOzJz1lhu6SAJbgD88",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "K-L",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.28
+ },
+ {
+  "elemento": "0Ljz$LuqD8Cev0qL2LfCaa",
+  "tipo": "viga",
+  "eje": "A",
+  "tramo": "2-3",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.36
+ },
+ {
+  "elemento": "2QSlbA6Ab99AUx9vBxGq_n",
+  "tipo": "viga",
+  "eje": "C",
+  "tramo": "1-2",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.08
+ },
+ {
+  "elemento": "07o5F2Ca1BBu$xP$Nm1mhZ",
+  "tipo": "viga",
+  "eje": "D",
+  "tramo": "1-3",
+  "distancia_eje_m": 0.0,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 12.36
+ },
+ {
+  "elemento": "11cuOb9eL2799CjN5fZJzR",
+  "tipo": "viga",
+  "eje": "E",
+  "tramo": "1-3",
+  "distancia_eje_m": 0.0,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 12.36
+ },
+ {
+  "elemento": "0V17ImVyj5ge4KNMMxSshg",
+  "tipo": "viga",
+  "eje": "F",
+  "tramo": "1-3",
+  "distancia_eje_m": 0.0,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 12.36
+ },
+ {
+  "elemento": "2L6hDF3krBQRP9JiDfh0uL",
+  "tipo": "viga",
+  "eje": "G",
+  "tramo": "1-3",
+  "distancia_eje_m": 0.0,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 12.36
+ },
+ {
+  "elemento": "3dtkqbQRv4dhfSNbrTR0wi",
+  "tipo": "viga",
+  "eje": "H",
+  "tramo": "1-3",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 12.36
+ },
+ {
+  "elemento": "2ao28Z3qn2_Q8$CjQwfEL3",
+  "tipo": "viga",
+  "eje": "I",
+  "tramo": "1-2",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.09
+ },
+ {
+  "elemento": "3uC2Q0x414c9oO8_kCrfvv",
+  "tipo": "viga",
+  "eje": "I",
+  "tramo": "2-3",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.27
+ },
+ {
+  "elemento": "33wwWuo5T19x8XWXSUR9AO",
+  "tipo": "viga",
+  "eje": "J",
+  "tramo": "1-2",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 5.98
+ },
+ {
+  "elemento": "1kV1j5ALv0KP_5B9KffjhR",
+  "tipo": "viga",
+  "eje": "L",
+  "tramo": "2-3",
+  "distancia_eje_m": 0.09,
+  "piso": "N5",
+  "alto_m": 0.36,
+  "largo_m": 6.36
+ },
+ {
+  "elemento": "1nmkuT3yj4bQwlwOmucMcq",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.33,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "3y3N32dJPDGuR5yfbJJcGR",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.33,
+  "largo_m": 2.26
+ },
+ {
+  "elemento": "2vLhsFi4D2oholeSJkPqSD",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.33,
+  "largo_m": 3.21
+ },
+ {
+  "elemento": "1m2_Byay1CTAN2$rrM66ak",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0xwgpDPnnB3AxBpLJKI0MA",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2IUtoVB7r48RgsiNCF3BaY",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2nGWPhrGf8v8wIGyQMRa99",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.33,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "1jvU51_y119uLUKPIa5yAv",
+  "tipo": "viga",
+  "eje": "2",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 5.8
+ },
+ {
+  "elemento": "2XDb6w4H11dBJg3qVo3VWj",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "A-B",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 5.81
+ },
+ {
+  "elemento": "2azNnFgVL48goFaFFJW7lV",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "C-D",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "1SvQUiMUX8H8$M2ukAByMx",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "D-E",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.33,
+  "largo_m": 5.85
+ },
+ {
+  "elemento": "0km3LyOVf3ivSUZDHv5yoF",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "E-F",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2w75CjjmzCYQenKYgzAC$R",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "F-G",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "2MlB5OH_r6Aebjn1A$rYgm",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "G-H",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 5.62
+ },
+ {
+  "elemento": "0D6llzNLLA8wSkLeBk8PXP",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "H-I",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.33,
+  "largo_m": 5.86
+ },
+ {
+  "elemento": "1embEloAz5PQg78KXvbBnP",
+  "tipo": "viga",
+  "eje": "3",
+  "tramo": "I-J",
+  "distancia_eje_m": 0.0,
+  "piso": "SS",
+  "alto_m": 0.6,
+  "largo_m": 3.29
+ },
+ {
+  "elemento": "1leBIkk0TEqPLg4eaqaIxi",
+  "tipo": "viga",
+  "eje": "D",
+  "tramo": "3-R",
+  "distancia_eje_m": 0.11,
+  "piso": "SS",
+  "alto_m": 0.88,
+  "largo_m": 2.35
+ }
+]
