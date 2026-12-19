@@ -1,0 +1,11 @@
+.git
+.env
+.venv
+web
+data/ifc
+data/_descargas
+data/audios
+docs
+tests
+**/__pycache__
+supabase

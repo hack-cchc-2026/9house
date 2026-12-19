@@ -1,0 +1,12 @@
+.venv
+.env
+web
+data/ifc
+data/_descargas
+data/audios
+tests
+docs
+supabase
+.playwright-mcp
+Dockerfile
+.dockerignore

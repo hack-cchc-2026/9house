@@ -20,6 +20,13 @@ Contexto para cualquier sesión de Claude Code en este repo. Léelo entero antes
 
 ## 3. El producto
 
+**Enfoque (sábado 19, después de la mentoría): ningún cambio se pierde.** Cada cambio entra por WhatsApp (audio, texto o foto), se compara con el plano digital, llega solo a los afectados y queda registrado como respaldo. La detección de choques es el motor; el producto es el registro de cambios del proyecto.
+
+- Dolor: cuando un especialista cambia algo, rompe el trabajo de otro y nadie se entera hasta que aparece en la obra.
+- Por qué la gente registra: sin registro, un trabajo adicional no se cobra. La bitácora es su respaldo.
+- La foto se guarda como evidencia; no se interpreta. Los conflictos se detectan contra el modelo, con código.
+- Fuera de alcance: planificación semanal, control de avance, cámaras, planos en papel.
+
 **Compatibiliza es el coordinador de proyecto que no duerme.** Un agente que:
 
 1. **Percibe:** lee los modelos IFC de arquitectura, estructura y clima (y algunas láminas PDF) y arma un solo gemelo del proyecto. Escucha los cambios que los especialistas mandan por WhatsApp (texto o audio).
@@ -148,11 +155,11 @@ Endpoints (FastAPI, todos en JSON):
 | 1 | Choques entre arquitectura, estructura y clima; bandeja; clic resalta en el visor | Los errores plantados aparecen en 3D | Sáb 03:00 |
 | 2 | Seis tipos de hallazgo con severidad y responsable | Los seis plantados salen arriba | Sáb 10:00 |
 | 3 | Agente redactor; aprobar y descartar | Los estados se guardan | **Sáb 12:00 (integración 1)** |
-| 4 | QR por rol; WhatsApp al especialista con imagen; modo de respaldo en pantalla | Un teléfono ajeno escanea y recibe | Sáb 15:00 |
-| 5 | Audio de WhatsApp → cambio → revisión → re-detección → aviso a afectados | El audio de la viga genera el aviso al de clima | **Sáb 18:00 (control de avance)** |
+| 4 | QR por rol; WhatsApp al especialista con imagen; modo de respaldo en pantalla; landing simple (§10) | Un teléfono ajeno escanea y recibe | Sáb 15:00 |
+| 5 | Audio de WhatsApp → cambio → revisión → re-detección → aviso a afectados → acuse de recibo ("recibido") y recordatorio a quien no responde | El audio de la viga genera el aviso al de clima | **Sáb 18:00 (control de avance)** |
 | 6 | Alternativas aplicadas en copia y verificadas; antes y después en el visor | Una alternativa queda con cero choques nuevos | Sáb 22:00 |
 | 7 | Costo por alternativa | Cada alternativa muestra su costo en pesos | **Sáb 23:30 (integración 3)** |
-| 8 | Descarte que se vuelve regla, informe PDF, BCF | El BCF abre en un visor BCF | Dom 03:00 |
+| 8 | Bitácora de cambios (audio, foto, hora, quién pidió, quién aprobó, afectados, acuses) como respaldo para adicionales; resumen diario al jefe; descarte que se vuelve regla; informe PDF; BCF | El BCF abre en un visor BCF | Dom 03:00 |
 | 9 | Lectura de 2–3 láminas PDF | Una lámina genera un hallazgo correcto | Dom 06:00 (opcional) |
 
 - Al cerrar una fase: etiqueta `fase-N`, despliegue y un clip de 30 s.
@@ -169,7 +176,7 @@ Endpoints (FastAPI, todos en JSON):
 - **WhatsApp:** construir desde cero. Opción rápida para la demo: **sandbox de WhatsApp de Twilio**, donde cualquier número se une enviando un código; el QR abre `wa.me` con ese código y el rol ya escritos (verificar condiciones vigentes del sandbox antes de depender de él). La API oficial de Meta en modo prueba limita los destinatarios, así que no sirve para jueces desconocidos. Siempre debe existir el **modo de respaldo** que muestra los mensajes en pantalla.
 - **Demo:** la detección inicial se precalcula; en vivo solo corre el cambio por audio y la verificación.
 
-Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, `SUPABASE_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TRANSCRIPCION_API_KEY`, `API_BASE_URL`.
+Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TRANSCRIPCION_API_KEY`, `API_BASE_URL`, `CORS_ORIGINS`. La web usa `NEXT_PUBLIC_API_BASE_URL` en `web/.env.local`.
 
 ## 9. Cómo trabajar en este repo
 
@@ -178,3 +185,19 @@ Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHRO
 - No agregues dependencias pesadas sin anotarlo en `docs/DECISIONES.md`.
 - Si algo del contrato no calza con lo que necesitas, no lo cambies en silencio: propón el cambio.
 - Responde y escribe en español.
+
+## 10. La web: dos páginas
+
+Misma barra de navegación en las dos: Cómo funciona · Demo · Bitácora · Equipo, y el botón "Abrir la demo".
+
+1. **Landing `/`, para los jurados.** Secciones de una pantalla cada una: portada ("Ningún cambio se pierde" + la app real mostrando audio → choque → aviso), el dolor (una cifra grande), cómo funciona (tres pasos que aparecen al hacer scroll), por qué confiar (la IA propone, el código verifica, la persona aprueba; las cinco preguntas), demo en vivo (botón y QR de roles) y equipo.
+2. **App `/app`, donde todo funciona.** Vistas: Bandeja, Visor 3D, Bitácora, Resumen del día, Jueces (QR y modo de respaldo).
+
+Guía de diseño:
+- Scroll suave con Lenis (https://lenis.dev, <5 KB): `new Lenis({ autoRaf: true, anchors: true })`. Respeta prefers-reduced-motion.
+- Mostrar el producto, no describirlo (referencia: raycast.com). Animaciones de 200 a 400 ms al entrar cada sección; nada que se mueva sin razón.
+- Poco texto: un título y una o dos líneas por sección; toda la landing bajo 250 palabras.
+- Un fondo calmo, un color principal y un solo color de acento, usado solo para conflictos y alertas. Una tipografía sans (ej. Inter).
+- Pensada para celular: los jurados escanean los QR con el teléfono.
+- Referencias: https://lenis.dev, https://motion.dev/examples/js-lenis-smooth-scroll, https://www.raycast.com, https://www.saasui.design/best-saas-landing-page-inspiration
+

@@ -4,16 +4,26 @@ Agente de IA que coordina un proyecto de construcción entre especialidades: lee
 
 Equipo **9House** · Hack 2026 CChC · Track 01: Agentes para el desarrollo del proyecto.
 
+## En línea
+
+- Web: https://compatibiliza-web.vercel.app (bandeja en `/app`)
+- API: https://compatibiliza-api.vercel.app (`/health`, `/hallazgos`, `/eventos`, documentación en `/docs`)
+- Base de datos: Supabase `compatibiliza` (ref `ewrocwjbxuhdgliivudx`)
+
 ## Cómo correrlo
 
+Pasos completos para el equipo en [`docs/SETUP_EQUIPO.md`](docs/SETUP_EQUIPO.md).
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r backend/requirements.txt
-python scripts/descargar_datos.py      # baja los IFC de BIM4LCA
-python scripts/inspeccionar.py         # qué trae cada modelo
-python scripts/validar_contrato.py     # valida los ejemplos del contrato
-uvicorn backend.app:app --reload       # API en http://localhost:8000
+cp .env.example .env          # completar con las llaves (se pasan por privado)
+make instalar                 # .venv con Python 3.11 + dependencias + web
+make test                     # pruebas de la API
+make api                      # API en http://localhost:8000
+make web                      # web en http://localhost:3000 (otra terminal)
+make datos                    # baja e inspecciona los IFC de BIM4LCA
 ```
+
+Sin llaves de Supabase la API funciona igual, en memoria con los ejemplos del contrato.
 
 ## Estructura
 

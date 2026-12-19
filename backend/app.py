@@ -1,45 +1,48 @@
 """API de Compatibiliza.
 
-Sirve los hallazgos reales de data/hallazgos.json (los escribe
-scripts/detectar.py). Si aún no existen, usa los ejemplos del contrato
-para que la web y los agentes avancen igual.
+Hallazgos desde Supabase (o en memoria si no hay llaves). La detección
+pesada corre offline (scripts/detectar.py) y deja data/hallazgos.json y
+data/proyecto.json; el repo los carga al sembrar o al partir. Cada acción
+queda en la bitácora de eventos.
 """
 import json
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
+
+load_dotenv()
+
+from backend.db import crear_repo  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
-EJEMPLOS = RAIZ / "contrato" / "ejemplos"
 DATOS = RAIZ / "data"
+ORDEN_SEVERIDAD = {"alta": 0, "media": 1, "baja": 2}
+ORIGENES_WEB = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
 
 app = FastAPI(title="Compatibiliza", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-
-
-def _hallazgos_iniciales() -> dict[str, dict]:
-    reales = DATOS / "hallazgos.json"
-    if reales.exists():
-        return {h["id"]: h for h in json.loads(reales.read_text(encoding="utf-8"))}
-    return {h["id"]: h for h in
-            (json.loads(f.read_text(encoding="utf-8"))
-             for f in sorted(EJEMPLOS.glob("hallazgo_*.json")))}
-
-
-# Estado en memoria; los cambios de estado se pierden al reiniciar.
-# ponytail: JSON en disco en vez de Supabase; Postgres cuando haya más de un proceso.
-HALLAZGOS = _hallazgos_iniciales()
+app.add_middleware(CORSMiddleware, allow_origins=ORIGENES_WEB, allow_methods=["*"], allow_headers=["*"])
+repo = crear_repo()
 
 
 class Descarte(BaseModel):
-    motivo: str
+    motivo: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("motivo")
+    @classmethod
+    def sin_espacios_vacios(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Descartar exige un motivo")
+        return v
 
 
 @app.get("/health")
 def health():
-    return {"ok": True, "fase": 1}
+    return {"ok": True, "fase": 1, "datos": repo.modo}
 
 
 @app.get("/proyecto")
@@ -52,24 +55,26 @@ def proyecto():
 
 @app.get("/hallazgos")
 def hallazgos():
-    orden = {"alta": 0, "media": 1, "baja": 2}
-    return sorted(HALLAZGOS.values(), key=lambda h: (orden[h["severidad"]], h["id"]))
+    return sorted(repo.listar_hallazgos(), key=lambda h: (ORDEN_SEVERIDAD[h["severidad"]], h["id"]))
 
 
 @app.post("/hallazgos/{hid}/aprobar")
 def aprobar(hid: str):
-    h = HALLAZGOS.get(hid) or _404(hid)
-    h["estado"] = "aprobado"
+    h = repo.actualizar_hallazgo(hid, {"estado": "aprobado"}) or _404(hid)
+    repo.registrar_evento("hallazgo_aprobado", "coordinador", hid)
     return h
 
 
 @app.post("/hallazgos/{hid}/descartar")
 def descartar(hid: str, body: Descarte):
-    h = HALLAZGOS.get(hid) or _404(hid)
-    if not body.motivo.strip():
-        raise HTTPException(422, "Descartar exige un motivo")
-    h["estado"], h["motivo"] = "descartado", body.motivo
+    h = repo.actualizar_hallazgo(hid, {"estado": "descartado", "motivo": body.motivo}) or _404(hid)
+    repo.registrar_evento("hallazgo_descartado", "coordinador", hid, {"motivo": body.motivo})
     return h
+
+
+@app.get("/eventos")
+def eventos(limite: int = 50):
+    return repo.listar_eventos(min(max(limite, 1), 200))
 
 
 def _404(hid: str):
