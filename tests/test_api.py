@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 # pruebas corren en memoria aunque exista un .env con llaves reales.
 os.environ["SUPABASE_URL"] = ""
 os.environ["SUPABASE_SERVICE_KEY"] = ""
-os.environ["API_KEY"] = ""
+os.environ["API_KEY"] = ""  # sin llave: los endpoints quedan abiertos para probar
 
 from backend.app import app  # noqa: E402
 
@@ -48,7 +48,7 @@ def test_aprobar_cambia_estado(cliente):
 
 
 def test_hallazgo_inexistente_da_404(cliente):
-    assert cliente.post("/hallazgos/H-999/aprobar").status_code == 404
+    assert cliente.post("/hallazgos/H-999999/aprobar").status_code == 404
 
 
 def test_aprobar_registra_evento(cliente):

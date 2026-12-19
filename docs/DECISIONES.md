@@ -4,6 +4,9 @@ Una línea de contexto, la decisión y por qué. Lo más nuevo arriba.
 
 | Fecha y hora | Decisión | Por qué |
 | --- | --- | --- |
+| Sáb 19, 03:10 | `vano_distinto` compara contra la convención del proyecto (mediana de las diferencias arquitectura↔estructura, 21 cm en BIM4LCA), no contra cero | 254 de 290 diferencias eran exactamente la convención de marcos: el hallazgo es salirse de la norma del propio proyecto. Aberturas corridas (varias ventanas) y diferencias >50 cm se descartan como convención |
+| Sáb 19, 03:10 | `muro_sobre_pilar` exige 5 cm de penetración mínima | Un tabique que roza o remata contra el pilar es construcción normal; con 5 cm quedan 84 casos revisables y el descarte con motivo alimenta la regla de fase 8 |
+| Sáb 19, 03:10 | `cielo_bajo_altura` mide altura libre geométrica (cota inferior del cielo menos elevación del piso) contra 2,35 m | En el modelo real da 0 (cielos entre 2,50 y 3,00 m): la regla queda probada y se encenderá con el error plantado |
 | Sáb 19, 02:30 | La web llama a su propia ruta `/api/*` (route handler de Next), que reenvía a la API agregando `X-Api-Key` desde el servidor, con lista blanca de rutas | La llave nunca llega al navegador (con `NEXT_PUBLIC_` cualquiera la ve con F12) y la API puede cerrarse a llamadas directas. No reemplaza un login: la web sigue abierta a quien tenga la URL, suficiente para la demo |
 | Sáb 19, 02:10 | `.glb` por especialidad con trimesh (nodo = GlobalId), servidos estáticos desde `web/public/modelos/` | El wheel de pip no trae IfcConvert ni serializador glTF; 47 MB totales caben en el repo y en Vercel, sin bucket ni URLs firmadas en la ruta crítica. El visor resalta buscando el nodo por GlobalId |
 | Sáb 19, 02:00 | Llave compartida opcional (`API_KEY` + header `X-Api-Key`) en aprobar/descartar y `/eventos` | La API desplegada es pública: sin esto cualquiera aprueba hallazgos. Sin la variable queda abierta (desarrollo y pruebas); JWT por rol cuando haya más de un coordinador |

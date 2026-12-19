@@ -13,7 +13,7 @@ sys.path.insert(0, str(RAIZ))
 
 from jsonschema import Draft202012Validator
 
-from backend.motor import choques, ingesta
+from backend.motor import choques, ingesta, reglas
 
 
 def main():
@@ -22,7 +22,9 @@ def main():
     t0 = time.time()
     modelos = ingesta.cargar(carpeta)
     print("  especialidades:", ", ".join(modelos))
-    hallazgos = choques.detectar(modelos)
+    pisos = ingesta.tabla_pisos(modelos)
+    hallazgos = choques.ordenar_y_numerar(
+        choques.detectar(modelos) + reglas.detectar(modelos, pisos))
     print(f"Detección en {time.time() - t0:.0f} s · {len(hallazgos)} hallazgos")
 
     esquema = json.loads((RAIZ / "contrato/hallazgo.schema.json").read_text(encoding="utf-8"))
