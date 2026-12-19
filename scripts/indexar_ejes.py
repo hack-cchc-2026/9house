@@ -1,4 +1,5 @@
-"""Ubica cada viga de estructura por eje, tramo y piso: data/vigas_por_eje.json.
+"""Ubica cada viga de estructura por eje, tramo y piso: data/vigas_por_eje.json
+y data/alias_elementos.json (nombres de obra → GlobalId para el agente).
 
 El IFC de estructura no trae ejes; arquitectura sí (IfcGrid, letras y números).
 Con este índice el agente intérprete resuelve "la viga del eje C del piso 3"
@@ -25,6 +26,22 @@ from backend.motor import ingesta  # noqa: E402
 PARALELO_MAX_GRADOS = 5.0
 DISTANCIA_EJE_MAX_M = 0.6
 SALIDA = RAIZ / "data" / "vigas_por_eje.json"
+ALIAS = RAIZ / "data" / "alias_elementos.json"  # lo lee backend/agentes/elementos.py
+NOMBRE_PISO = {"SS": "subsuelo"}
+
+
+def alias_de(indice: list[dict]) -> dict[str, str]:
+    """{"viga eje 3 entre D y E piso 3": GlobalId, ...}: nombres de obra para el agente."""
+    alias: dict[str, str] = {}
+    for viga in indice:
+        extremos = viga["tramo"].split("-")
+        if len(extremos) != 2:
+            continue
+        piso = NOMBRE_PISO.get(viga["piso"], f"piso {viga['piso'].removeprefix('N')}")
+        a, b = extremos
+        alias[f"viga eje {viga['eje']} entre {a} y {b} {piso}"] = viga["elemento"]
+        alias[f"viga eje {viga['eje']} {a}-{b} {piso}"] = viga["elemento"]
+    return alias
 
 
 def ejes_del_proyecto(arq) -> list[dict]:
@@ -109,6 +126,7 @@ def main() -> None:
                        "alto_m": round(z_sup - z_inf, 2), "largo_m": round(largo, 2)})
     indice.sort(key=lambda v: (v["piso"], v["eje"], v["tramo"]))
     SALIDA.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding="utf-8")
+    ALIAS.write_text(json.dumps(alias_de(indice), ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(indice)} vigas ubicadas por eje en {SALIDA.relative_to(RAIZ)} ({len(ejes)} ejes)")
 
 
