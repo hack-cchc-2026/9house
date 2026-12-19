@@ -82,6 +82,11 @@ d = r.json()
 ok(f"Cambio {d['cambio']['id']} aplicado en revisión B ({time.time()-t0:.0f} s): "
    f"{len(d['hallazgos'])} choques nuevos, avisar a {', '.join(d['afectados'])}")
 
+# Fases 4 y 5: el aviso sale solo a los afectados (en memoria: modo de respaldo)
+avisos = [m for m in c.get("/mensajes").json() if m["cambio_id"] == d["cambio"]["id"]]
+ok(f"WhatsApp ({salud.get('whatsapp', 'respaldo')}): {len(avisos)} aviso(s) del cambio, "
+   f"solo a {', '.join(sorted({m['rol'] for m in avisos})) or 'nadie'}")
+
 # Fases 6 y 7: alternativas verificadas con costo
 nuevo = d["hallazgos"][0]["id"]
 for accion in ("desviar_ducto", "subir_ducto"):

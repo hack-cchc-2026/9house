@@ -58,7 +58,10 @@ def test_cambio_de_altura_genera_hallazgos_nuevos():
     for h in datos["hallazgos"]:
         esquema.validate(h)
     assert len(cliente.get("/hallazgos").json()) == total_antes + len(datos["hallazgos"])
-    assert cliente.get("/eventos").json()[0]["tipo"] == "cambio_aplicado"
+    # /cambios registra el cambio y además avisa a los afectados (canal WhatsApp)
+    tipos = [e["tipo"] for e in cliente.get("/eventos").json()]
+    assert "cambio_aplicado" in tipos
+    assert "aviso_enviado" in tipos
 
     # Un cambio inválido se rechaza con el motivo
     assert cliente.post("/cambios", json={"origen": "web"}).status_code == 422

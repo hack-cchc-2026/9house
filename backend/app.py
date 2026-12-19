@@ -6,18 +6,24 @@ data/proyecto.json; el repo los carga al sembrar o al partir. Cada acción
 queda en la bitácora de eventos.
 """
 import json
+import logging
 import os
 import secrets
 from pathlib import Path
+from typing import Literal
+from urllib.parse import parse_qs
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 load_dotenv()
 
+from backend.canales import servicio, whatsapp  # noqa: E402
 from backend.db import crear_repo  # noqa: E402
+
+log = logging.getLogger("compatibiliza.api")
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "data"
@@ -56,7 +62,7 @@ class Descarte(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "fase": 1, "datos": repo.modo}
+    return {"ok": True, "fase": 5, "datos": repo.modo, "whatsapp": canal.modo}
 
 
 @app.get("/proyecto")
@@ -74,9 +80,26 @@ def hallazgos():
 
 @app.post("/hallazgos/{hid}/aprobar", dependencies=[Depends(exigir_llave)])
 def aprobar(hid: str):
+    """Aprobar es lo único que hace el coordinador: la consulta sale sola al
+    responsable por WhatsApp y, si Twilio la entrega, el hallazgo pasa a
+    'enviado'. Sin WhatsApp queda 'aprobado' y el mensaje se ve en pantalla."""
     h = repo.actualizar_hallazgo(hid, {"estado": "aprobado"}) or _404(hid)
     repo.registrar_evento("hallazgo_aprobado", "coordinador", hid)
+    try:
+        h, _ = canal.enviar_consulta(h)
+    except Exception as e:  # la aprobación ya quedó guardada: el envío se reintenta con /enviar
+        log.warning("No se pudo enviar la consulta de %s: %s", hid, type(e).__name__)
     return h
+
+
+@app.post("/hallazgos/{hid}/enviar", dependencies=[Depends(exigir_llave)])
+def enviar(hid: str):
+    """Reenvía la consulta de un hallazgo ya aprobado (por si falló el envío)."""
+    h = repo.obtener_hallazgo(hid) or _404(hid)
+    if h["estado"] not in ("aprobado", "enviado"):
+        raise HTTPException(409, f"{hid} está {h['estado']}: nada sale sin la aprobación del coordinador")
+    h, mensajes = canal.enviar_consulta(h)
+    return {"hallazgo": h, "mensajes": [servicio.vista(m) for m in mensajes]}
 
 
 @app.post("/hallazgos/{hid}/descartar", dependencies=[Depends(exigir_llave)])
@@ -99,10 +122,10 @@ def exigir_ifc() -> None:
         raise HTTPException(503, "Este despliegue no tiene los IFC: la geometría corre en la API con modelos")
 
 
-@app.post("/cambios", dependencies=[Depends(exigir_llave)])
-def recibir_cambio(cambio: dict):
-    """Aplica un cambio del contrato en una copia del modelo y devuelve
-    los hallazgos nuevos. La geometría corre donde estén los IFC."""
+def aplicar_cambio(cambio: dict) -> dict:
+    """Aplica un cambio del contrato en una copia del modelo, guarda los
+    hallazgos nuevos y avisa a los afectados. Es el único camino de un
+    cambio, venga de la web o de WhatsApp."""
     global _ESQUEMA_CAMBIO
     if _ESQUEMA_CAMBIO is None:
         from jsonschema import Draft202012Validator
@@ -134,16 +157,110 @@ def recibir_cambio(cambio: dict):
     repo.guardar_cambio(cambio)
     repo.registrar_evento("cambio_aplicado", cambio["autor"], None,
                           {"cambio_id": cambio["id"], "revision": cambio.get("revision"),
-                           "hallazgos_nuevos": len(nuevos), "copia": copia})
+                           "hallazgos_nuevos": len(nuevos), "copia": copia},
+                          cambio_id=cambio["id"])
     afectados = sorted({h["responsable"] for h in nuevos})
+    try:
+        canal.avisar_afectados(cambio, nuevos)
+    except Exception as e:  # el aviso no puede botar un cambio ya guardado
+        log.warning("No se pudo avisar a los afectados de %s: %s", cambio["id"], type(e).__name__)
     return {"cambio": cambio, "hallazgos": nuevos, "afectados": afectados}
+
+
+@app.post("/cambios", dependencies=[Depends(exigir_llave)])
+def recibir_cambio(cambio: dict):
+    """Aplica un cambio del contrato en una copia del modelo y devuelve
+    los hallazgos nuevos. La geometría corre donde estén los IFC."""
+    return aplicar_cambio(cambio)
+
+
+canal = servicio.Canal(repo, aplicar_cambio)
+
+
+# --------------------------------------------------------------------- WhatsApp
+
+@app.post("/webhooks/whatsapp")
+async def webhook_whatsapp(request: Request, tareas: BackgroundTasks):
+    """Mensajes entrantes de Twilio (texto, audio o foto). Responde al tiro
+    (Twilio corta a los 15 s) y procesa después: transcribir, interpretar y
+    correr el motor toma más que eso. La respuesta al especialista sale por
+    la API de Twilio, no en este HTTP."""
+    cuerpo = (await request.body()).decode("utf-8", errors="replace")
+    datos = {k: v[0] for k, v in parse_qs(cuerpo, keep_blank_values=True).items()}
+    token = os.getenv("TWILIO_AUTH_TOKEN", "")
+    if token:
+        # La URL firmada es la pública que se configuró en Twilio; detrás de
+        # un proxy request.url no es confiable.
+        url = os.getenv("WHATSAPP_WEBHOOK_URL") or os.getenv("API_BASE_URL", "").rstrip("/") + "/webhooks/whatsapp"
+        if not whatsapp.firma_valida(url, datos, request.headers.get("x-twilio-signature", ""), token):
+            raise HTTPException(403, "Firma de Twilio inválida")
+    else:  # sin Twilio (desarrollo): la misma llave que el resto de la API
+        exigir_llave(request.headers.get("x-api-key", ""))
+    if not datos.get("From"):
+        raise HTTPException(422, "Falta From")
+    tareas.add_task(_procesar_entrante, datos)
+    return Response("<Response/>", media_type="text/xml")
+
+
+def _procesar_entrante(datos: dict) -> None:
+    try:
+        canal.recibir(datos)
+    except Exception:  # corre fuera del request: que quede en el log, sin teléfono
+        log.exception("Falló el procesamiento de un mensaje de WhatsApp")
+
+
+class Simulado(BaseModel):
+    rol: Literal["arquitectura", "estructura", "clima", "coordinador"]
+    texto: str = Field(min_length=1, max_length=1600)
+
+
+@app.post("/whatsapp/simular", dependencies=[Depends(exigir_llave)])
+def simular_mensaje(body: Simulado):
+    """Modo de respaldo: un mensaje como si lo mandara el especialista de
+    ese rol, sin teléfono. Pasa por el mismo camino que el webhook y
+    devuelve lo que el agente respondió."""
+    telefono = f"{servicio.SIMULADO}{body.rol}"
+    if repo.especialista_por_telefono(telefono) is None:
+        repo.registrar_especialista(body.rol, telefono, "Simulado")
+    respuestas = canal.recibir({"From": telefono, "Body": body.texto})
+    return {"respuestas": [servicio.vista(m) for m in respuestas]}
+
+
+@app.get("/mensajes", dependencies=[Depends(exigir_llave)])
+def mensajes(limite: int = 100):
+    """Todo lo que entró y salió por WhatsApp, lo más nuevo primero. Es el
+    modo de respaldo: si WhatsApp falla en la demo, se muestra esto."""
+    return [servicio.vista(m) for m in repo.listar_mensajes(min(max(limite, 1), 500))]
+
+
+@app.get("/whatsapp/roles")
+def roles_whatsapp():
+    """Enlaces wa.me por rol para los QR, y cuántos teléfonos hay por rol."""
+    datos = whatsapp.enlaces_por_rol()
+    conteo: dict[str, int] = {}
+    for e in repo.listar_especialistas():
+        conteo[e["rol"]] = conteo.get(e["rol"], 0) + 1
+    return {**datos, "roles": [{**r, "registrados": conteo.get(r["rol"], 0)} for r in datos["roles"]]}
+
+
+@app.post("/whatsapp/recordatorios", dependencies=[Depends(exigir_llave)])
+def recordatorios(minutos: int = 30):
+    """Recuerda (una vez) a quien no acusó recibo en `minutos`. Lo llama la
+    web o un cron; no hay un proceso de fondo que mantener."""
+    return {"enviados": [servicio.vista(m) for m in canal.recordar(min(max(minutos, 0), 24 * 60))]}
+
+
+@app.delete("/especialistas", dependencies=[Depends(exigir_llave)])
+def borrar_especialistas():
+    """Borra teléfonos y mensajes: los datos de los jueces no sobreviven a la demo."""
+    borrados = repo.borrar_datos_personales()
+    repo.registrar_evento("datos_personales_borrados", "coordinador", detalle={"especialistas": borrados})
+    return {"borrados": borrados}
 
 
 @app.get("/hallazgos.bcf")
 def exportar_bcf(limite: int = 100):
     """Los hallazgos activos como BCF 2.1, listos para cualquier visor BCF."""
-    from fastapi import Response
-
     from backend.motor import bcf
     activos = [h for h in repo.listar_hallazgos() if h["estado"] != "descartado"]
     activos.sort(key=lambda h: int(h["id"][2:]))  # H-001… ya ordena por prioridad
@@ -155,8 +272,6 @@ def exportar_bcf(limite: int = 100):
 @app.get("/informe.pdf", dependencies=[Depends(exigir_llave)])  # trae la bitácora, misma llave que /eventos
 def informe_pdf():
     """Informe ejecutivo: resumen, prioridades con su mejor alternativa y bitácora."""
-    from fastapi import Response
-
     from backend.motor import informe
     hallazgos = sorted(repo.listar_hallazgos(), key=lambda h: int(h["id"][2:]))
     contenido = informe.generar("BIM4LCA oficinas", hallazgos, repo.listar_eventos(12))
