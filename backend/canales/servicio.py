@@ -26,6 +26,8 @@ log = logging.getLogger("compatibiliza.canal")
 SIMULADO = "simulado:"  # teléfonos del modo de respaldo: nunca salen a WhatsApp
 ABIERTOS = ("propuesto", "aprobado", "enviado")
 TURNOS_HISTORIAL = 8
+VENTANA_RELATO = timedelta(minutes=5)  # mensajes del mismo especialista que cuentan un cambio
+MAX_RELATO = 3
 _ACUSE = re.compile(r"^\s*(recibido|recibida|ok|okey|okay|enterado|enterada|confirmo|"
                     r"confirmado|visto|listo|👍)\s*[.!]*\s*$", re.IGNORECASE)
 _DICE_ROL = re.compile(r"^\s*(soy|rol)\b", re.IGNORECASE)
@@ -260,7 +262,8 @@ class Canal:
         try:
             respuesta = interprete.responder(
                 texto, rol, self._historial(telefono, entrante["id"]),
-                self._herramientas(rol, texto, origen), cliente=self._cliente_agente)
+                self._herramientas(rol, self._relato(telefono, texto), origen),
+                cliente=self._cliente_agente)
         except Exception as e:  # la API del modelo falla: el mensaje ya está guardado
             log.warning("El agente falló: %s", type(e).__name__)
             self._repo.registrar_evento("agente_fallo", "agente", detalle={"error": type(e).__name__})
@@ -295,6 +298,23 @@ class Canal:
                      if m["id"] != excluir_id and m.get("texto")]
         return [{"role": "user" if m["direccion"] == "entrante" else "assistant",
                  "content": m["texto"]} for m in reversed(recientes[:TURNOS_HISTORIAL])]
+
+    def _relato(self, telefono: str, texto: str) -> str:
+        """El texto del cambio para la bitácora: las palabras del especialista,
+        tal cual, de los últimos minutos. Si el cambio se cerró respondiendo
+        una pregunta ("Sí, la del piso 3"), queda también lo que dijo antes."""
+        desde = _ahora() - VENTANA_RELATO
+        previos = [m["texto"] for m in self._repo.listar_mensajes(TURNOS_HISTORIAL * 2, telefono)
+                   if m["direccion"] == "entrante" and m.get("texto")
+                   and not (_DICE_ROL.match(m["texto"]) or _ACUSE.match(m["texto"]))  # trámites
+                   and datetime.fromisoformat(m["creado_en"]) >= desde]
+        partes: list[str] = []
+        for t in reversed(previos[:MAX_RELATO]):  # del más antiguo al actual
+            if t.strip() and t.strip() not in partes:
+                partes.append(t.strip())
+        if texto.strip() and texto.strip() not in partes:
+            partes.append(texto.strip())
+        return " / ".join(partes) or texto
 
     def _herramientas(self, rol: str, texto: str, origen: str) -> dict[str, Callable[[dict], dict]]:
         """Lo que el agente puede hacer. El autor y el origen del cambio los

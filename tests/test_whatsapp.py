@@ -666,3 +666,19 @@ def test_nadie_se_autodeclara_coordinador(cliente, monkeypatch):
     monkeypatch.setenv("WHATSAPP_COORDINADORES", "+56 9 1111 2222")
     (r,) = api.canal.recibir({"de": "56911112222", "tipo": "texto", "texto": "Soy coordinador"})
     assert api.repo.especialista_por_telefono("+56911112222")["rol"] == "coordinador"
+
+
+def test_el_texto_del_cambio_junta_lo_que_dijo_el_especialista(cliente):
+    """Caso real (C-005): el cambio se cerró con "Sí, la del piso 3" y la
+    bitácora quedó con esa frase sola. Debe quedar todo lo que dijo."""
+    tel = "+56933334444"
+    api.repo.registrar_especialista("estructura", tel, "Prueba")
+    for texto, direccion in [("La viga entre el eje 2 del C y D queda de 65 centímetros de alto", "entrante"),
+                             ("Hay una en cada piso, ¿cuál?", "saliente"),
+                             ("Sí, la del piso 3", "entrante")]:
+        api.repo.guardar_mensaje({"sid": None, "direccion": direccion, "telefono": tel, "rol": "estructura",
+                                  "tipo": "texto", "texto": texto, "estado": "recibido"})
+    relato = api.canal._relato(tel, "Sí, la del piso 3")
+    assert relato == "La viga entre el eje 2 del C y D queda de 65 centímetros de alto / Sí, la del piso 3"
+    # Un mensaje solo queda tal cual
+    assert api.canal._relato("+56900000000", "Bajamos la viga a 70 cm") == "Bajamos la viga a 70 cm"
