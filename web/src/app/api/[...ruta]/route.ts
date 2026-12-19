@@ -22,6 +22,17 @@ const PERMITIDAS: Record<string, RegExp[]> = {
 // Redactar y verificar esperan al modelo y al motor: más que el límite por defecto.
 export const maxDuration = 60;
 
+const ROLES_SIMULABLES = new Set(["arquitectura", "estructura", "clima"]);
+
+function rolDe(cuerpo: string | undefined): string {
+  try {
+    const datos: unknown = JSON.parse(cuerpo ?? "");
+    return typeof datos === "object" && datos !== null && "rol" in datos ? String(datos.rol) : "";
+  } catch {
+    return "";
+  }
+}
+
 async function reenviar(req: NextRequest, ctx: RouteContext<"/api/[...ruta]">) {
   const { ruta } = await ctx.params;
   const camino = ruta.join("/");
@@ -40,13 +51,20 @@ async function reenviar(req: NextRequest, ctx: RouteContext<"/api/[...ruta]">) {
     }
   }
 
+  const cuerpo = req.method === "POST" ? await req.text() : undefined;
+  // El modo de respaldo escribe como especialista; nunca como coordinador, que
+  // recibe el resumen del proyecto (los teléfonos simulados pasan esa verificación).
+  if (camino === "whatsapp/simular" && !ROLES_SIMULABLES.has(rolDe(cuerpo))) {
+    return Response.json({ detail: "Desde la web solo se escribe como arquitectura, estructura o clima" }, { status: 403 });
+  }
+
   const destino = `${API_URL}/${camino}${req.nextUrl.search}`;
   const headers: HeadersInit = { "Content-Type": "application/json", ...(API_KEY && { "X-Api-Key": API_KEY }) };
   try {
     const r = await fetch(destino, {
       method: req.method,
       headers,
-      body: req.method === "POST" ? await req.text() : undefined,
+      body: cuerpo,
       cache: "no-store",
     });
     // En binario: el informe PDF y el BCF se corrompen si pasan como texto.

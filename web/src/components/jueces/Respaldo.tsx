@@ -7,7 +7,7 @@ import { nombreEspecialidad } from "@/lib/hallazgos";
 import { useSondeo } from "@/lib/useSondeo";
 
 const CADA_MS = 3000;
-const ROLES = ["estructura", "clima", "arquitectura", "coordinador"] as const;
+const ROLES = ["estructura", "clima", "arquitectura"] as const;
 const EJEMPLO = "Bajamos la viga del eje 3 entre D y E del piso 3 a 70 cm";
 const AVISOS = new Set(["aviso_cambio", "consulta", "recordatorio"]);
 
