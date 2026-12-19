@@ -65,8 +65,10 @@ def detectar(modelos: dict[str, ifcopenshell.file]) -> list[dict]:
     arbol, conjuntos = construir_arbol(modelos)
     hallazgos: dict[tuple[str, str], dict] = {}
 
-    def agregar(res, tipo, severidad, responsable, esp_a, esp_b, evidencia):
+    def agregar(res, tipo, severidad, responsable, esp_a, esp_b, evidencia, gids_a):
         gid_a, gid_b = res.a.get_argument(0), res.b.get_argument(0)
+        if gid_a not in gids_a:  # el árbol devuelve el par en orden arbitrario
+            gid_a, gid_b = gid_b, gid_a
         clave = tuple(sorted((gid_a, gid_b)))
         previo = hallazgos.get(clave)
         if previo and previo["_magnitud"] >= abs(res.distance):
@@ -87,20 +89,23 @@ def detectar(modelos: dict[str, ifcopenshell.file]) -> list[dict]:
         a, b = _elems(conjuntos, esp_a, clases_a), _elems(conjuntos, esp_b, clases_b)
         if not a or not b:
             continue
+        gids_a = {e.GlobalId for e in a}
         for res in arbol.clash_intersection_many(a, b, tolerance=TOLERANCIA_M, check_all=True):
             agregar(res, tipo, sev, resp, esp_a, esp_b,
-                    lambda d: {"penetracion_m": round(d, 3)})
+                    lambda d: {"penetracion_m": round(d, 3)}, gids_a)
 
     # Holgura de mantención: vigas demasiado cerca de ductos sin llegar a chocar.
     vigas = _elems(conjuntos, "estructura", ["IfcBeam"])
     ductos = _elems(conjuntos, "clima", DUCTOS)
     if vigas and ductos:
+        gids_vigas = {e.GlobalId for e in vigas}
         for res in arbol.clash_clearance_many(vigas, ductos, clearance=HOLGURA_MIN_M):
             gid_a, gid_b = res.a.get_argument(0), res.b.get_argument(0)
             if tuple(sorted((gid_a, gid_b))) in hallazgos:
                 continue  # ya es un choque
             agregar(res, "holgura_mantencion", "baja", "clima", "estructura", "clima",
-                    lambda d: {"distancia_m": round(d, 3), "minimo_m": HOLGURA_MIN_M})
+                    lambda d: {"distancia_m": round(d, 3), "minimo_m": HOLGURA_MIN_M},
+                    gids_vigas)
 
     orden = sorted(hallazgos.values(),
                    key=lambda h: (ORDEN_SEVERIDAD[h["severidad"]], -h["_magnitud"]))

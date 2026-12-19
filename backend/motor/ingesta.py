@@ -37,7 +37,8 @@ def cargar(carpeta: Path | None = None) -> dict[str, ifcopenshell.file]:
         raise FileNotFoundError(f"No hay IFC con prefijo ARK/STRUC/HVAC en {carpeta}")
 
     def puntaje(p: Path) -> int:
-        return sum(m in p.name for m in ("Office", "Concrete", "BuildingPermit"))
+        # "Revit" desempata entre las exportaciones Archicad y Revit del mismo edificio
+        return sum(m in p.name for m in ("Office", "Concrete", "BuildingPermit", "Revit"))
 
     return {esp: ifcopenshell.open(str(max(archivos, key=puntaje)))
             for esp, archivos in rutas.items()}
