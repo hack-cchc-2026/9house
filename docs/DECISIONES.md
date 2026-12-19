@@ -4,6 +4,7 @@ Una línea de contexto, la decisión y por qué. Lo más nuevo arriba.
 
 | Fecha y hora | Decisión | Por qué |
 | --- | --- | --- |
+| Sáb 19, 03:00 | Landing en /landing con colores claros, Lenis para el scroll y qrcode para generar el QR en el servidor | En obra se lee al sol: fondo claro y alto contraste. Lenis lo pide la guía de diseño (<5 KB). El QR se genera como SVG en el servidor, así el navegador no descarga la librería. La cifra de choques se lee de la API con caché de minutos y tiene un valor de respaldo |
 | Sáb 19, 02:45 | Bandeja de una decisión a la vez: lo más grave arriba en grande, choques agrupados por viga (1.077 hallazgos → ~230 decisiones), frases en lenguaje simple, motivos de descarte con un toque | La usa un coordinador apurado en el celular: debe poder decidir sin leer códigos ni escribir. Referencias: triage de Linear y Superhuman (una cosa a la vez), Fieldwire (pensado para obra y para el pulgar) |
 | Sáb 19, 03:10 | `vano_distinto` compara contra la convención del proyecto (mediana de las diferencias arquitectura↔estructura, 21 cm en BIM4LCA), no contra cero | 254 de 290 diferencias eran exactamente la convención de marcos: el hallazgo es salirse de la norma del propio proyecto. Aberturas corridas (varias ventanas) y diferencias >50 cm se descartan como convención |
 | Sáb 19, 03:10 | `muro_sobre_pilar` exige 5 cm de penetración mínima | Un tabique que roza o remata contra el pilar es construcción normal; con 5 cm quedan 84 casos revisables y el descarte con motivo alimenta la regla de fase 8 |
