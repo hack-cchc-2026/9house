@@ -146,7 +146,8 @@ Endpoints (FastAPI, todos en JSON):
 | `POST /hallazgos/{id}/alternativas` | 6 | El agente propone alternativas del catálogo; el motor las verifica y costea si hay IFC |
 | `POST /hallazgos/{id}/verificar` | 6 | El motor aplica una alternativa en una copia y devuelve choques nuevos |
 | `GET /informe.pdf`, `GET /hallazgos.bcf` | 8 | Informe y exportación BCF |
-| `POST /webhooks/whatsapp` | 4–5 | Mensajes, audios y fotos entrantes (Twilio, firma validada) |
+| `GET /webhooks/whatsapp` | 4 | Verificación del webhook que hace Meta al configurarlo (`hub.challenge`) |
+| `POST /webhooks/whatsapp` | 4–5 | Mensajes, audios y fotos entrantes (API de WhatsApp Business, firma `X-Hub-Signature-256` validada) |
 | `POST /hallazgos/{id}/enviar` | 4 | Reenvía la consulta de un hallazgo aprobado (aprobar ya la envía) |
 | `GET /whatsapp/roles` | 4 | Enlaces `wa.me` por rol para los QR |
 | `GET /mensajes` | 4 | Modo de respaldo: todo lo que entró y salió por WhatsApp |
@@ -180,10 +181,10 @@ Endpoints (FastAPI, todos en JSON):
 - **Verificación de alternativas:** nunca sobre el IFC de `data/ifc/demo/`; siempre sobre una copia en memoria o en `/tmp`. Re-detectar solo elementos cercanos (caja envolvente ampliada) para que sea rápido.
 - **Costo:** cantidades con `ifcopenshell.util.element.get_psets` o geometría (largo, área, volumen) × `precios_ejemplo.csv`.
 - **Agentes:** modelo configurable por la variable `ANTHROPIC_MODEL`. Herramientas que llaman a los endpoints del motor. Salidas validadas contra `contrato/*.schema.json`; si no validan, reintentar una vez y si no, marcar el hallazgo como "requiere revisión".
-- **WhatsApp:** construir desde cero. Opción rápida para la demo: **sandbox de WhatsApp de Twilio**, donde cualquier número se une enviando un código; el QR abre `wa.me` con ese código y el rol ya escritos (verificar condiciones vigentes del sandbox antes de depender de él). La API oficial de Meta en modo prueba limita los destinatarios, así que no sirve para jueces desconocidos. Siempre debe existir el **modo de respaldo** que muestra los mensajes en pantalla.
+- **WhatsApp:** construir desde cero, directo sobre la **API de la nube de WhatsApp Business (Meta)**, sin intermediario (decisión del sábado 19; antes era el sandbox de Twilio). El QR abre `wa.me` con el número del proyecto y el rol ya escrito; ese primer mensaje registra el teléfono y abre la ventana de 24 horas en la que se le puede escribir texto libre (fuera de ella Meta solo acepta plantillas aprobadas). Ojo: con el número de prueba de Meta solo reciben los teléfonos verificados de antemano (máximo 5); para jueces desconocidos hace falta un número propio registrado en la app. Siempre debe existir el **modo de respaldo** que muestra los mensajes en pantalla.
 - **Demo:** la detección inicial se precalcula; en vivo solo corre el cambio por audio y la verificación.
 
-Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TWILIO_SANDBOX_CODE`, `TRANSCRIPCION_API_KEY`, `TRANSCRIPCION_URL`, `TRANSCRIPCION_MODELO`, `CAPTURAS_BASE_URL`, `API_BASE_URL`, `CORS_ORIGINS`. La web usa `API_URL` y `API_KEY` (solo servidor) en `web/.env.local`.
+Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_NUMERO`, `WHATSAPP_API_VERSION`, `TRANSCRIPCION_API_KEY`, `TRANSCRIPCION_URL`, `TRANSCRIPCION_MODELO`, `CAPTURAS_BASE_URL`, `API_BASE_URL`, `CORS_ORIGINS`. La web usa `API_URL` y `API_KEY` (solo servidor) en `web/.env.local`.
 
 ## 9. Cómo trabajar en este repo
 

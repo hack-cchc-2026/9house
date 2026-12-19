@@ -22,7 +22,7 @@ from backend.db import Repo
 
 log = logging.getLogger("compatibiliza.canal")
 
-SIMULADO = "simulado:"  # teléfonos del modo de respaldo: nunca salen a Twilio
+SIMULADO = "simulado:"  # teléfonos del modo de respaldo: nunca salen a WhatsApp
 ABIERTOS = ("propuesto", "aprobado", "enviado")
 TURNOS_HISTORIAL = 8
 _ACUSE = re.compile(r"^\s*(recibido|recibida|ok|okey|okay|enterado|enterada|confirmo|"
@@ -49,7 +49,7 @@ class Canal:
 
     @property
     def modo(self) -> str:
-        return "twilio" if whatsapp.configurado() else "respaldo"
+        return "meta" if whatsapp.configurado() else "respaldo"
 
     # ------------------------------------------------------------------ salida
 
@@ -144,17 +144,19 @@ class Canal:
     # ----------------------------------------------------------------- entrada
 
     def recibir(self, datos: dict) -> list[dict]:
-        """Procesa un mensaje entrante (campos del webhook de Twilio) y
-        devuelve los mensajes que salieron como respuesta."""
-        sid = datos.get("MessageSid") or None
+        """Procesa un mensaje entrante (como lo entrega
+        whatsapp.mensajes_del_webhook: id, de, nombre, tipo, texto, adjunto,
+        mime) y devuelve los mensajes que salieron como respuesta."""
+        sid = datos.get("id") or None
         if sid and self._repo.existe_mensaje(sid):
-            return []  # reintento de Twilio
-        crudo = datos.get("From", "")
+            return []  # Meta reintenta si no recibe el 200 a tiempo
+        crudo = datos.get("de", "")
         telefono = crudo if crudo.startswith(SIMULADO) else whatsapp.normalizar(crudo)
-        texto = (datos.get("Body") or "").strip()
-        media_url = datos.get("MediaUrl0") if int(datos.get("NumMedia") or 0) > 0 else None
-        mime = datos.get("MediaContentType0") or ""
-        tipo = "audio" if mime.startswith("audio/") else "foto" if mime.startswith("image/") else "texto"
+        texto = (datos.get("texto") or "").strip()
+        tipo = datos.get("tipo") or "texto"
+        # En `media_url` queda el id del adjunto en WhatsApp (se baja con el token)
+        media_url = datos.get("adjunto") or None
+        mime = datos.get("mime") or ""
 
         especialista = self._repo.especialista_por_telefono(telefono)
         rol = especialista["rol"] if especialista else None
@@ -171,7 +173,7 @@ class Canal:
         # 1. Registro: el QR deja escrito "Soy calculista"
         nuevo_rol = whatsapp.rol_declarado(texto) if (rol is None or _DICE_ROL.match(texto)) else None
         if nuevo_rol:
-            self._repo.registrar_especialista(nuevo_rol, telefono, datos.get("ProfileName") or None)
+            self._repo.registrar_especialista(nuevo_rol, telefono, datos.get("nombre") or None)
             self._repo.registrar_evento("especialista_registrado", nuevo_rol, detalle={"canal": "whatsapp"})
             rol = nuevo_rol
             return responder(

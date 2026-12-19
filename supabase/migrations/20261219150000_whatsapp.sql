@@ -10,13 +10,13 @@ alter table public.especialistas
 create table public.mensajes (
   id             bigint generated always as identity primary key,
   proyecto_id    uuid not null references public.proyectos(id) on delete cascade,
-  sid            text,                      -- MessageSid de Twilio (dedupe de reintentos)
+  sid            text,                      -- id del mensaje en WhatsApp (dedupe de reintentos)
   direccion      text not null check (direccion in ('entrante', 'saliente')),
   telefono       text,                      -- null: nadie registrado en ese rol (solo pantalla)
   rol            text,
   tipo           text not null,             -- texto, audio, foto, aviso_cambio, consulta, respuesta, recordatorio...
   texto          text not null default '',
-  media_url      text,
+  media_url      text,                      -- saliente: URL de la imagen; entrante: id del adjunto en WhatsApp
   hallazgo_id    text,
   cambio_id      text,
   estado         text not null,             -- recibido | enviado | respaldo | fallido

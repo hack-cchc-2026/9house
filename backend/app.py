@@ -11,7 +11,6 @@ import os
 import secrets
 from pathlib import Path
 from typing import Literal
-from urllib.parse import parse_qs
 
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, Response
@@ -81,7 +80,7 @@ def hallazgos():
 @app.post("/hallazgos/{hid}/aprobar", dependencies=[Depends(exigir_llave)])
 def aprobar(hid: str):
     """Aprobar es lo único que hace el coordinador: la consulta sale sola al
-    responsable por WhatsApp y, si Twilio la entrega, el hallazgo pasa a
+    responsable por WhatsApp y, si WhatsApp la entrega, el hallazgo pasa a
     'enviado'. Sin WhatsApp queda 'aprobado' y el mensaje se ve en pantalla."""
     h = repo.actualizar_hallazgo(hid, {"estado": "aprobado"}) or _404(hid)
     repo.registrar_evento("hallazgo_aprobado", "coordinador", hid)
@@ -179,27 +178,40 @@ canal = servicio.Canal(repo, aplicar_cambio)
 
 # --------------------------------------------------------------------- WhatsApp
 
+@app.get("/webhooks/whatsapp")
+def verificar_webhook(request: Request):
+    """Meta llama una vez al configurar el webhook: si el token es el nuestro
+    (WHATSAPP_VERIFY_TOKEN) hay que devolverle el reto tal cual."""
+    q = request.query_params
+    reto = whatsapp.desafio(q.get("hub.mode", ""), q.get("hub.verify_token", ""), q.get("hub.challenge", ""))
+    if reto is None:
+        raise HTTPException(403, "Token de verificación inválido")
+    return Response(reto, media_type="text/plain")
+
+
 @app.post("/webhooks/whatsapp")
 async def webhook_whatsapp(request: Request, tareas: BackgroundTasks):
-    """Mensajes entrantes de Twilio (texto, audio o foto). Responde al tiro
-    (Twilio corta a los 15 s) y procesa después: transcribir, interpretar y
-    correr el motor toma más que eso. La respuesta al especialista sale por
-    la API de Twilio, no en este HTTP."""
-    cuerpo = (await request.body()).decode("utf-8", errors="replace")
-    datos = {k: v[0] for k, v in parse_qs(cuerpo, keep_blank_values=True).items()}
-    token = os.getenv("TWILIO_AUTH_TOKEN", "")
-    if token:
-        # La URL firmada es la pública que se configuró en Twilio; detrás de
-        # un proxy request.url no es confiable.
-        url = os.getenv("WHATSAPP_WEBHOOK_URL") or os.getenv("API_BASE_URL", "").rstrip("/") + "/webhooks/whatsapp"
-        if not whatsapp.firma_valida(url, datos, request.headers.get("x-twilio-signature", ""), token):
-            raise HTTPException(403, "Firma de Twilio inválida")
-    else:  # sin Twilio (desarrollo): la misma llave que el resto de la API
+    """Notificaciones de la API de WhatsApp Business (texto, audio o foto).
+    Responde 200 al tiro (si no, Meta reintenta) y procesa después:
+    transcribir, interpretar y correr el motor toma su tiempo. La respuesta
+    al especialista sale por la Graph API, no en este HTTP."""
+    cuerpo = await request.body()
+    secreto = os.getenv("WHATSAPP_APP_SECRET", "")
+    if secreto:
+        if not whatsapp.firma_valida(cuerpo, request.headers.get("x-hub-signature-256", ""), secreto):
+            raise HTTPException(403, "Firma de Meta inválida")
+    else:  # sin la app de Meta (desarrollo): la misma llave que el resto de la API
         exigir_llave(request.headers.get("x-api-key", ""))
-    if not datos.get("From"):
-        raise HTTPException(422, "Falta From")
-    tareas.add_task(_procesar_entrante, datos)
-    return Response("<Response/>", media_type="text/xml")
+    try:
+        carga = json.loads(cuerpo)
+    except ValueError:
+        carga = None
+    if not isinstance(carga, dict):
+        raise HTTPException(422, "Se esperaba el JSON de una notificación de WhatsApp")
+    entrantes = whatsapp.mensajes_del_webhook(carga)
+    for mensaje in entrantes:
+        tareas.add_task(_procesar_entrante, mensaje)
+    return {"ok": True, "mensajes": len(entrantes)}
 
 
 def _procesar_entrante(datos: dict) -> None:
@@ -211,7 +223,7 @@ def _procesar_entrante(datos: dict) -> None:
 
 class Simulado(BaseModel):
     rol: Literal["arquitectura", "estructura", "clima", "coordinador"]
-    texto: str = Field(min_length=1, max_length=1600)
+    texto: str = Field(min_length=1, max_length=4096)
 
 
 @app.post("/whatsapp/simular", dependencies=[Depends(exigir_llave)])
@@ -222,7 +234,7 @@ def simular_mensaje(body: Simulado):
     telefono = f"{servicio.SIMULADO}{body.rol}"
     if repo.especialista_por_telefono(telefono) is None:
         repo.registrar_especialista(body.rol, telefono, "Simulado")
-    respuestas = canal.recibir({"From": telefono, "Body": body.texto})
+    respuestas = canal.recibir({"de": telefono, "tipo": "texto", "texto": body.texto})
     return {"respuestas": [servicio.vista(m) for m in respuestas]}
 
 
