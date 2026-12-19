@@ -18,6 +18,17 @@ async function reenviar(req: NextRequest, ctx: RouteContext<"/api/[...ruta]">) {
     return Response.json({ detail: "Ruta no permitida" }, { status: 404 });
   }
 
+  // Anti-CSRF: los POST solo desde la propia web y siempre como JSON.
+  if (req.method === "POST") {
+    const origen = req.headers.get("sec-fetch-site");
+    if (origen && origen !== "same-origin" && origen !== "none") {
+      return Response.json({ detail: "Origen no permitido" }, { status: 403 });
+    }
+    if (!req.headers.get("content-type")?.includes("application/json")) {
+      return Response.json({ detail: "Se espera application/json" }, { status: 415 });
+    }
+  }
+
   const destino = `${API_URL}/${camino}${req.nextUrl.search}`;
   const headers: HeadersInit = { "Content-Type": "application/json", ...(API_KEY && { "X-Api-Key": API_KEY }) };
   try {
