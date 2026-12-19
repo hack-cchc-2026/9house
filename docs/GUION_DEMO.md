@@ -1,29 +1,43 @@
-# Guion de la demo y pitch (5 minutos)
+# Demo en vivo, paso a paso
 
-Presenta: Sebastián. Pantalla: https://compatibiliza-web.vercel.app (portada, después /app).
-Teléfono de apoyo: registrado como calculista ("Soy calculista") antes de subir.
+Es una demo, no un pitch: se muestra el producto funcionando con un cambio real que entra por WhatsApp.
+Web: https://compatibiliza-web.vercel.app/app
 
-## Antes de subir (10 minutos antes)
+## Quién hace qué
 
-1. Abrir en pestañas: portada `/`, `/app`, `/app/bitacora` y `/app/jueces`.
-2. `GET /health` responde `datos: supabase` y `whatsapp: meta`.
-   La web (`API_URL` en Vercel, proyecto compatibiliza-web) tiene que apuntar al motor en Railway: la API de Vercel no tiene los IFC y responde 503 a cambios y verificaciones.
-3. Teléfono del calculista registrado. Clima registrado en un segundo teléfono (o en el modo de respaldo).
-4. Audio grabado en el teléfono, listo para enviar: "La viga del eje 3 entre D y E del tercer piso la subimos a 70 centímetros de alto".
-5. Si WhatsApp no responde en la prueba: la demo se hace entera desde `/app/jueces`, "Mensajes en vivo", escribiendo como Estructura.
-6. No correr `make sembrar` sin avisar a Paul: reinicia los estados.
-
-## Minuto a minuto
-
-| Tiempo | Qué se dice | Qué se muestra |
+| Persona | Qué tiene | Qué hace |
 | --- | --- | --- |
-| 0:00–0:30 | "Cuando un especialista cambia algo, rompe el trabajo de otro y nadie se entera hasta que aparece en la obra. Y sin registro, ese trabajo adicional no se cobra." | Portada: "Ningún cambio se pierde" y la cifra de choques |
-| 0:30–1:00 | "Tomamos los modelos reales de un edificio de oficinas (BIM4LCA): arquitectura, estructura y clima. Nuestro motor encontró más de mil choques y problemas de compatibilidad en seis categorías." | `/app`: contadores Urgentes, Por revisar, Resueltos |
-| 1:00–2:15 | "El calculista cambia una viga en obra y lo dice como lo diría por WhatsApp: un audio." Enviar el audio en vivo. "Compatibiliza lo transcribe, ubica la viga en el modelo, aplica el cambio en una copia y vuelve a detectar." | Teléfono proyectado o `/app/jueces`: el audio, la respuesta con C-00X y los conflictos nuevos |
-| 2:15–2:45 | "Solo se avisa a quien le afecta: clima. Estructura y arquitectura no reciben ruido. Clima responde 'recibido' y queda el acuse." | `/app/jueces`: aviso con borde naranja a Clima, el "recibido" y el acuse |
-| 2:45–3:45 | "El coordinador abre el choque. El agente propone alternativas de un catálogo cerrado; el motor verifica cada una en una copia del modelo, cuenta choques nuevos y calcula el costo en pesos. Lo que toca estructura queda marcado para el calculista." Tocar Verificar y aprobar. | `/app`: tarjeta del hallazgo con alternativas, choques nuevos, costo y botón Aprobar |
-| 3:45–4:20 | "Todo queda en la bitácora: quién pidió el cambio, por qué canal, a quién se avisó, quién confirmó y qué aprobó el coordinador. Es el respaldo para cobrar un adicional." | `/app/bitacora` |
-| 4:20–5:00 | Las cinco preguntas (abajo) y cierre: "La IA lee, propone y redacta. El código calcula y verifica. La persona aprueba." | Portada, sección "Por qué confiar" |
+| Presentador | Computador proyectado con `/app` abierto | Narra y opera la web |
+| Calculista | Teléfono 1, registrado con "Soy calculista" | Manda el audio del cambio |
+| Clima | Teléfono 2, registrado con "Soy clima" | Recibe el aviso y responde "recibido" |
+
+Si no hay dos teléfonos, Clima se hace desde `/app/jueces` ("Mensajes en vivo", escribir como Clima).
+
+## Preparación (15 minutos antes)
+
+1. `https://compatibiliza-api.vercel.app/health` responde `datos: supabase` y `whatsapp: meta`.
+2. La web apunta al motor en Railway (`API_URL` de compatibiliza-web en Vercel). Sin eso, "Verificar" y los cambios escritos desde Jueces responden 503.
+3. Los dos teléfonos registrados: en `/app/jueces`, Calculista y Clima muestran "1 registrado" o más.
+4. En el teléfono 1, el audio ya grabado, sin enviar: "La viga del eje 3 entre D y E del tercer piso la subimos a 70 centímetros de alto".
+5. Pestañas abiertas en este orden: `/app/jueces`, `/app/bitacora`, `/app`.
+6. Para ensayar se puede repetir el cambio: cada ensayo crea un C-00X nuevo con sus choques. Antes de la demo final, Paul resiembra la base (`make sembrar`, solo él y avisando).
+
+## Pasos
+
+| # | Acción | Qué debe verse | Si falla |
+| --- | --- | --- | --- |
+| 1 | Presentador muestra `/app`: "Cargamos los modelos de arquitectura, estructura y clima de un edificio real. El motor ya encontró los choques entre especialidades." | Contadores Urgentes, Por revisar, Resueltos y la primera tarjeta | Recargar; si la API no responde, seguir con la bitácora de un ensayo |
+| 2 | Abre `/app/jueces`: "Cada especialista se registra escaneando su QR. No instala nada." | Tres QR y los registrados por rol | — |
+| 3 | Calculista envía el audio | En "Mensajes en vivo": el audio transcrito y, en 10 a 20 s, la respuesta "Quedó registrado el cambio C-00X… N conflictos nuevos con clima" | Escribir el mismo texto como Estructura en "Mensajes en vivo" |
+| 4 | "Solo se avisa a quien le afecta." Clima muestra su teléfono | Aviso a Clima con borde naranja en pantalla; a Calculista y Arquitectura no les llega nada | Mostrar el aviso en pantalla |
+| 5 | Clima responde "recibido" | "Gracias. Quedó registrado tu acuse de recibo de C-00X" | Escribir "recibido" como Clima en pantalla |
+| 6 | Abre `/app/bitacora`: "Todo queda registrado: quién pidió, por qué canal, a quién se avisó y quién confirmó." | Tarjeta del C-00X con Pidió, Conflictos nuevos, Se avisó a, Confirmó recibo | — |
+| 7 | Clic en el primer H-xxxx del cambio | La bandeja abre "Nuevo, por el cambio C-00X: Una viga choca con N ductos de clima" | Buscarlo en Urgentes |
+| 8 | "Proponer alternativas": "El agente propone del catálogo; el motor prueba cada una en una copia del modelo y calcula el costo." | Alternativas con choques nuevos y costo en pesos; la pasada con refuerzo marcada para el calculista | Si tarda más de 30 s, seguir al paso 9 |
+| 9 | "Redactar la consulta" y "Aprobar y avisar a Clima" | Consulta RDI redactada; aviso "Aprobado. Clima recibirá la consulta" | — |
+| 10 | Volver a `/app/bitacora` | En el C-00X aparece "Aprobó el coordinador" con la hora | — |
+
+Cierre en una frase: "La IA lee, propone y redacta; el código calcula y verifica; la persona aprueba."
 
 ## Las cinco preguntas del jurado
 
@@ -35,21 +49,12 @@ Teléfono de apoyo: registrado como calculista ("Soy calculista") antes de subir
 | ¿Cómo se corrige? | Cada descarte con motivo se vuelve regla para el agente; cada hallazgo muestra su evidencia (elementos, piso, penetración). |
 | ¿Qué necesita en una empresa real? | Modelos o planos por especialidad, la lista de especialistas con su WhatsApp y una tabla de precios unitarios. |
 
-## Preguntas probables y respuestas
+## Preguntas probables
 
 - **¿Por qué esta arquitectura?** El motor es determinista (IfcOpenShell): la geometría y los choques los calcula código, no la IA. La IA solo interpreta el mensaje, propone del catálogo y redacta. Detalle en `docs/DECISIONES.md`.
-- **¿Cómo escala?** La detección inicial se precalcula una vez por revisión; cada cambio re-detecta solo los elementos cercanos (caja envolvente), por eso responde en segundos. El motor corre en un servidor con los modelos en memoria (Railway); la web y la API de lectura, en Vercel; los datos, en Supabase.
-- **¿Y si la IA se equivoca?** Ningún cambio de geometría se acepta sin que el motor lo verifique, y nada sale a un especialista sin aprobación del coordinador. Si el agente no entiende el mensaje, pregunta.
-- **¿Por qué WhatsApp?** Es donde ya ocurren los cambios en obra. No hay que instalar nada: se escanea un QR y se manda un mensaje.
+- **¿Cómo escala?** La detección inicial se precalcula una vez por revisión; cada cambio re-detecta solo los elementos cercanos, por eso responde en segundos. El motor corre con los modelos en memoria (Railway); la web y la API de lectura, en Vercel; los datos, en Supabase.
+- **¿Y si la IA se equivoca?** Ningún cambio de geometría se acepta sin que el motor lo verifique, y nada sale a un especialista sin aprobación del coordinador. Si no entiende el mensaje, pregunta.
 - **¿Qué pasa con los datos personales?** Los teléfonos se usan solo en la demo; en pantalla se ven los últimos 4 dígitos y `DELETE /especialistas` los borra al terminar.
-
-## Plan B
-
-| Falla | Qué hacer |
-| --- | --- |
-| WhatsApp no entrega | `/app/jueces`, "Mensajes en vivo": escribir como Estructura el mismo texto del audio. Es el mismo camino del webhook. |
-| El motor tarda o no responde | Mostrar un cambio ya registrado en `/app/bitacora` y sus hallazgos en `/app`. |
-| Internet del lugar cae | Clips de 30 segundos de cada fase grabados de antemano. |
 
 ## Después de la demo
 
