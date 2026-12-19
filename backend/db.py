@@ -18,6 +18,7 @@ from typing import Protocol
 RAIZ = Path(__file__).resolve().parent.parent
 EJEMPLOS = RAIZ / "contrato" / "ejemplos"
 PROYECTO_DEMO = "BIM4LCA oficinas"
+TAMANO_PAGINA = 1000  # máximo de filas que entrega PostgREST por consulta
 
 log = logging.getLogger("compatibiliza.db")
 
@@ -96,8 +97,14 @@ class RepoSupabase:
         return self._db.table("hallazgos")
 
     def listar_hallazgos(self) -> list[dict]:
-        filas = self._hallazgos().select("datos").eq("proyecto_id", self._proyecto_id).execute().data
-        return [f["datos"] for f in filas]
+        # PostgREST corta en 1.000 filas por consulta: se pide por páginas.
+        filas: list[dict] = []
+        while True:
+            pagina = (self._hallazgos().select("datos").eq("proyecto_id", self._proyecto_id)
+                      .order("id").range(len(filas), len(filas) + TAMANO_PAGINA - 1).execute().data)
+            filas = [*filas, *pagina]
+            if len(pagina) < TAMANO_PAGINA:
+                return [f["datos"] for f in filas]
 
     def obtener_hallazgo(self, hid: str) -> dict | None:
         filas = (self._hallazgos().select("datos")
