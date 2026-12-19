@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Tailwind solo escanea src/: los .glb de public/ (47 MB) agotaban la memoria del build. */
+@import "tailwindcss" source("../");
 
 /* Fondo calmo, un color principal y un solo acento (alerta), usado solo para conflictos. */
 @theme {
