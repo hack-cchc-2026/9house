@@ -7,6 +7,7 @@ export interface Grupo {
   severidad: Severidad;
   piso?: string;
   responsable?: string;
+  origenCambio?: string;
   hallazgos: Hallazgo[];
   pendientes: Hallazgo[];
   magnitudM: number | null;
@@ -39,7 +40,9 @@ const SE_AGRUPA = new Set(["viga_ducto", "holgura_mantencion"]);
 export function agrupar(hallazgos: Hallazgo[]): Grupo[] {
   const grupos = new Map<string, Hallazgo[]>();
   for (const h of hallazgos) {
-    const clave = SE_AGRUPA.has(h.tipo) ? `${h.tipo}:${h.elementos[0]}` : h.id;
+    // Lo que nació de un cambio va en su propio grupo: es una decisión nueva,
+    // no se mezcla con los choques que esa viga ya tenía.
+    const clave = SE_AGRUPA.has(h.tipo) ? `${h.tipo}:${h.elementos[0]}:${h.origen_cambio ?? ""}` : h.id;
     grupos.set(clave, [...(grupos.get(clave) ?? []), h]);
   }
   return [...grupos.entries()]
@@ -61,6 +64,7 @@ function crearGrupo(clave: string, lista: Hallazgo[]): Grupo {
     severidad: lista.reduce((s, h) => (RANGO[h.severidad] < RANGO[s] ? h.severidad : s), primero.severidad),
     piso: primero.piso,
     responsable: primero.responsable,
+    origenCambio: primero.origen_cambio || undefined,
     hallazgos: lista,
     pendientes: lista.filter((h) => h.estado === "propuesto"),
     magnitudM: magnitudes.length ? Math.max(...magnitudes) : null,
