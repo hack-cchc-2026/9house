@@ -15,10 +15,10 @@ import threading
 from pathlib import Path
 
 from .choques import TIPOS_POR_ESPECIALIDAD
-from .ingesta import piso_de, rutas_modelos, tabla_pisos
+from .ingesta import piso_de, tabla_pisos
 from .reglas import ALTURA_MIN_M, _piso_bajo
 from .cambios import (_caja_elemento, _desplazar, abrir, candidatos_cerca,
-                      choques_entre, localizar)
+                      choques_entre, localizar, rutas_con_revision)
 
 # qué mueve cada acción y hacia dónde fuerza el dz
 ACCIONES = {
@@ -64,7 +64,7 @@ def verificar(hallazgo: dict, alternativa: dict, carpeta: Path | None = None) ->
     if signo is not None:
         dz = signo * abs(dz)
 
-    rutas = rutas_modelos(carpeta)
+    rutas = rutas_con_revision(hallazgo, carpeta)
 
     # El elemento que se mueve: el del hallazgo que vive en la especialidad
     # de la acción; los demás gids del hallazgo son el "choque original".
