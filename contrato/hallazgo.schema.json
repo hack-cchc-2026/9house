@@ -19,6 +19,7 @@
     "respuesta": {"type": "string", "description": "Lo que contestó el especialista por WhatsApp (estado = respondido)"},
     "observacion": {"type": "string"},
     "consulta": {"type": "string"},
+    "requiere_revision": {"type": "boolean", "description": "El agente no logró una redacción válida: el texto es de plantilla y una persona debe revisarlo"},
     "origen_cambio": {"type": "string", "description": "Id del cambio que generó este hallazgo, si lo hay"},
     "alternativas": {
       "type": "array",
@@ -29,6 +30,8 @@
           "id": {"type": "string"},
           "accion": {"enum": ["subir_ducto", "desviar_ducto", "bajar_cielo", "pasada_con_refuerzo"]},
           "parametros": {"type": "object"},
+          "justificacion": {"type": "string", "description": "Por qué conviene, en una frase, redactada por el agente"},
+          "resuelve": {"type": "boolean", "description": "El motor verificó que despeja el conflicto original"},
           "choques_nuevos": {"type": ["integer", "null"], "minimum": 0},
           "costo_clp": {"type": ["number", "null"], "minimum": 0},
           "requiere": {"enum": ["coordinador", "calculista"]}
