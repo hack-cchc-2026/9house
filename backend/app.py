@@ -139,6 +139,14 @@ def recibir_cambio(cambio: dict):
     return {"cambio": cambio, "hallazgos": nuevos, "afectados": afectados}
 
 
+@app.get("/precios")
+def listar_precios():
+    """La tabla de precios unitarios (datos de ejemplo), para que el agente
+    ponga costo a lo que no se verifica (pasada_con_refuerzo) y la web la muestre."""
+    from backend.motor import costos
+    return list(costos.precios().values())
+
+
 @app.post("/hallazgos/{hid}/verificar", dependencies=[Depends(exigir_llave)])
 def verificar_alternativa(hid: str, alternativa: dict):
     """El motor aplica la alternativa en una copia y devuelve si resuelve el
@@ -150,9 +158,11 @@ def verificar_alternativa(hid: str, alternativa: dict):
         raise HTTPException(422, "La alternativa necesita 'accion' (y 'parametros')")
     exigir_ifc()
 
-    from backend.motor import verificacion  # import pesado, solo aquí
+    from backend.motor import costos, verificacion  # import pesado, solo aquí
     try:
         resultado = verificacion.verificar(hallazgo, alternativa)
+        resultado["costo"] = costos.costo_alternativa(
+            alternativa["accion"], resultado["elemento"])
     except (ValueError, LookupError) as e:
         raise HTTPException(422, str(e))
 
@@ -166,7 +176,8 @@ def verificar_alternativa(hid: str, alternativa: dict):
                   "parametros": resultado["parametros"],
                   "requiere": "coordinador",
                   "choques_nuevos": resultado["choques_nuevos"],
-                  "resuelve": resultado["resuelve"]}
+                  "resuelve": resultado["resuelve"],
+                  "costo_clp": resultado["costo"]["costo_clp"]}
     idx = next((i for i, a in enumerate(alternativas)
                 if a.get("id") == clave or (not clave and a.get("accion") == alternativa["accion"])),
                None)
