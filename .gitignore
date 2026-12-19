@@ -9,3 +9,4 @@ node_modules/
 data/ifc/original/*
 !data/ifc/original/.gitkeep
 data/_descargas/
+.playwright-mcp/
