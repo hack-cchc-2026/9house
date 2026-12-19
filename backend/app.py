@@ -152,7 +152,7 @@ def exportar_bcf(limite: int = 100):
                     headers={"Content-Disposition": 'attachment; filename="hallazgos.bcf"'})
 
 
-@app.get("/informe.pdf")
+@app.get("/informe.pdf", dependencies=[Depends(exigir_llave)])  # trae la bitácora, misma llave que /eventos
 def informe_pdf():
     """Informe ejecutivo: resumen, prioridades con su mejor alternativa y bitácora."""
     from fastapi import Response
