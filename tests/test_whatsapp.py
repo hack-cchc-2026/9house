@@ -653,3 +653,16 @@ def test_transcribir_habla_el_formato_de_transcriptions(monkeypatch):
     assert visto["headers"] == {"Authorization": "Bearer k"}
     assert visto["archivo"][0] == "audio.ogg" and visto["archivo"][2] == "audio/ogg"
     assert visto["data"]["language"] == "es"
+
+
+def test_nadie_se_autodeclara_coordinador(cliente, monkeypatch):
+    """El coordinador recibe el resumen del proyecto: solo los teléfonos de
+    WHATSAPP_COORDINADORES pueden tomar ese rol por WhatsApp."""
+    monkeypatch.delenv("WHATSAPP_COORDINADORES", raising=False)
+    (r,) = api.canal.recibir({"de": "56911112222", "tipo": "texto", "texto": "Soy coordinador"})
+    assert "solo se asigna" in r["texto"]
+    assert api.repo.especialista_por_telefono("+56911112222") is None
+
+    monkeypatch.setenv("WHATSAPP_COORDINADORES", "+56 9 1111 2222")
+    (r,) = api.canal.recibir({"de": "56911112222", "tipo": "texto", "texto": "Soy coordinador"})
+    assert api.repo.especialista_por_telefono("+56911112222")["rol"] == "coordinador"
