@@ -4,8 +4,10 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-os.environ.pop("SUPABASE_URL", None)
-os.environ.pop("SUPABASE_SERVICE_KEY", None)
+# Vacías (no borradas): load_dotenv no pisa variables ya definidas, así las
+# pruebas corren en memoria aunque exista un .env con llaves reales.
+os.environ["SUPABASE_URL"] = ""
+os.environ["SUPABASE_SERVICE_KEY"] = ""
 
 from backend.app import app  # noqa: E402
 
