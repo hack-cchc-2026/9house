@@ -132,11 +132,27 @@ def copia_de_trabajo(ruta_original: Path, nombre: str) -> Path:
     nunca el /tmp compartido del sistema, donde un nombre predecible permite
     symlinks de otros usuarios). El nombre lo pone el código, jamás el cliente.
     ponytail: un archivo vivo por nombre; si hace falta historial, se versiona aquí."""
-    carpeta = RAIZ / "data" / "revisiones"
-    carpeta.mkdir(parents=True, exist_ok=True)
-    copia = carpeta / f"{nombre}.ifc"
+    copia = ruta_revision(nombre)
+    copia.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(ruta_original, copia)
+    _ABIERTOS.pop(str(copia), None)  # la versión cacheada quedó vieja
     return copia
+
+
+def ruta_revision(especialidad: str) -> Path:
+    """Donde vive la revisión de una especialidad tras el último cambio."""
+    return RAIZ / "data" / "revisiones" / f"{especialidad}.ifc"
+
+
+def rutas_con_revision(hallazgo: dict, carpeta: Path | None = None) -> dict[str, Path]:
+    """Los modelos contra los que se mide un hallazgo: el que nació de un
+    cambio solo existe en la revisión, así que esa especialidad se lee de ahí."""
+    rutas = rutas_modelos(carpeta)
+    if hallazgo.get("origen_cambio"):
+        for esp in rutas:
+            if ruta_revision(esp).exists():
+                rutas[esp] = ruta_revision(esp)
+    return rutas
 
 
 def candidatos_cerca(modelo, clases: list[str], lo, hi, margen: float = MARGEN_M,
@@ -229,6 +245,7 @@ def aplicar(cambio: dict, carpeta: Path | None = None) -> tuple[list[dict], str]
     elemento = modelo.by_guid(cambio["elementos"][0])
     APLICADORES[propiedad](modelo, elemento, float(cambio["valor"]))
     modelo.write(str(copia))
+    _ABIERTOS.pop(str(copia), None)
 
     # Re-detección acotada: solo clima cerca de la caja del elemento cambiado
     lo, hi = _caja_elemento(modelo, elemento)

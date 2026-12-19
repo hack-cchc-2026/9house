@@ -65,3 +65,31 @@ def test_cambio_de_altura_genera_hallazgos_nuevos():
 
     # Un cambio inválido se rechaza con el motivo
     assert cliente.post("/cambios", json={"origen": "web"}).status_code == 422
+
+
+def test_alternativa_de_un_choque_nuevo_se_verifica_contra_la_revision():
+    """El choque que nace de un cambio solo existe en la revisión: verificar
+    contra el modelo original daría "resuelve" con cualquier movimiento."""
+    from fastapi.testclient import TestClient
+
+    from backend.app import app
+
+    cliente = TestClient(app)
+    cambio = json.loads((RAIZ / "data" / "cambio_demo.json").read_text())
+    cambio = {k: cambio[k] for k in ("origen", "autor", "texto", "elementos",
+                                     "propiedad", "valor", "revision")}
+    r = cliente.post("/cambios", json=cambio)
+    assert r.status_code == 200, r.text
+    h = max(r.json()["hallazgos"], key=lambda x: x["evidencia"]["penetracion_m"])
+    assert h["evidencia"]["penetracion_m"] > 0.2
+
+    # Bajar el ducto 5 mm no despeja una viga que ahora cuelga decenas de cm
+    r = cliente.post(f"/hallazgos/{h['id']}/verificar",
+                     json={"accion": "desviar_ducto", "parametros": {"dz_m": -0.005}})
+    assert r.status_code == 200, r.text
+    assert r.json()["resuelve"] is False
+
+    # El dz que calcula el motor sí lo despeja, medido sobre la revisión
+    r = cliente.post(f"/hallazgos/{h['id']}/verificar", json={"accion": "desviar_ducto"})
+    d = r.json()
+    assert d["resuelve"] is True and d["parametros"]["dz_m"] < -0.2
