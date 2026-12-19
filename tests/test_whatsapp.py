@@ -1,6 +1,9 @@
-"""El canal de WhatsApp de punta a punta, sin red: Twilio, la transcripción,
+"""El canal de WhatsApp de punta a punta, sin red: la API de Meta, la transcripción,
 el modelo y el motor de geometría se reemplazan por dobles. Lo que se prueba
 es lo nuestro: qué pasa con cada mensaje que entra y qué sale a quién."""
+import hashlib
+import hmac
+import json
 import os
 import sys
 import types
@@ -18,8 +21,9 @@ import backend.app as api  # noqa: E402
 from backend.agentes import elementos, interprete  # noqa: E402
 from backend.canales import transcripcion, whatsapp  # noqa: E402
 
-CALCULISTA = "whatsapp:+56911111111"
-CLIMA = "whatsapp:+56922222222"
+CALCULISTA = "56911111111"  # Meta entrega el teléfono sin el +
+CLIMA = "56922222222"
+NUMERO_ID = "106540352242922"
 VIGA, DUCTO = "GID_VIGA_PRUEBA", "GID_DUCTO_PRUEBA"
 
 
@@ -47,10 +51,10 @@ def dice(texto):
 
 @pytest.fixture()
 def cliente(monkeypatch):
-    """API en memoria, sin Twilio ni llaves, y sin restos de otra prueba."""
-    for var in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM",
-                "TWILIO_SANDBOX_CODE", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
-                "TRANSCRIPCION_API_KEY", "API_BASE_URL", "WHATSAPP_WEBHOOK_URL"):
+    """API en memoria, sin WhatsApp ni llaves, y sin restos de otra prueba."""
+    for var in ("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_APP_SECRET",
+                "WHATSAPP_VERIFY_TOKEN", "WHATSAPP_NUMERO", "WHATSAPP_API_VERSION",
+                "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "TRANSCRIPCION_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     api.repo.borrar_datos_personales()
     monkeypatch.setattr(api.canal, "_cliente_agente", None)
@@ -58,15 +62,15 @@ def cliente(monkeypatch):
 
 
 @pytest.fixture()
-def twilio(monkeypatch):
-    """Twilio configurado, con el envío capturado en una lista."""
-    monkeypatch.setenv("TWILIO_ACCOUNT_SID", "ACprueba")
-    monkeypatch.setenv("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
+def meta(monkeypatch):
+    """WhatsApp configurado, con el envío capturado en una lista."""
+    monkeypatch.setenv("WHATSAPP_TOKEN", "token")
+    monkeypatch.setenv("WHATSAPP_PHONE_NUMBER_ID", NUMERO_ID)
     salidas = []
 
     def enviar(telefono, texto, media_url=None):
         salidas.append({"telefono": telefono, "texto": texto, "media_url": media_url})
-        return f"SM{len(salidas):04d}"
+        return f"wamid.S{len(salidas):04d}"
 
     monkeypatch.setattr(whatsapp, "enviar", enviar)
     monkeypatch.setattr(whatsapp, "configurado", lambda: True)
@@ -92,11 +96,26 @@ def motor(monkeypatch):
     monkeypatch.setattr(api, "exigir_ifc", lambda: None)
 
 
-def entra(cliente, desde, texto="", sid=None, **extra):
-    datos = {"From": desde, "Body": texto, **extra}
-    if sid:
-        datos["MessageSid"] = sid
-    r = cliente.post("/webhooks/whatsapp", data=datos)
+def notificacion(desde, texto="", sid=None, nombre=None, audio=None, foto=None, mime=None):
+    """Una notificación como las manda Meta: entry → changes → value → messages."""
+    if audio:
+        mensaje = {"type": "audio", "audio": {"id": audio, "mime_type": mime or "audio/ogg; codecs=opus"}}
+    elif foto:
+        mensaje = {"type": "image", "image": {"id": foto, "mime_type": mime or "image/jpeg",
+                                              **({"caption": texto} if texto else {})}}
+    else:
+        mensaje = {"type": "text", "text": {"body": texto}}
+    mensaje.update({"from": desde, "timestamp": "1766150000", **({"id": sid} if sid else {})})
+    valor = {"messaging_product": "whatsapp",
+             "metadata": {"display_phone_number": "15550001111", "phone_number_id": NUMERO_ID},
+             "contacts": [{"wa_id": desde, "profile": {"name": nombre}}] if nombre else [],
+             "messages": [mensaje]}
+    return {"object": "whatsapp_business_account",
+            "entry": [{"id": "WABA", "changes": [{"field": "messages", "value": valor}]}]}
+
+
+def entra(cliente, desde, texto="", **extra):
+    r = cliente.post("/webhooks/whatsapp", json=notificacion(desde, texto, **extra))
     assert r.status_code == 200, r.text
     return r
 
@@ -116,18 +135,48 @@ def salientes(cliente):
 
 # ------------------------------------------------------------------ transporte
 
-def test_firma_de_twilio_con_el_ejemplo_de_su_documentacion():
-    url = "https://mycompany.com/myapp.php?foo=1&bar=2"
-    parametros = {"CallSid": "CA1234567890ABCDE", "Caller": "+12349013030", "Digits": "1234",
-                  "From": "+12349013030", "To": "+18005551212"}
-    assert whatsapp.firma_valida(url, parametros, "0/KCTR6DLpKmkAf8muzZqo1nDgQ=", "12345")
-    assert not whatsapp.firma_valida(url, {**parametros, "Digits": "9999"},
-                                     "0/KCTR6DLpKmkAf8muzZqo1nDgQ=", "12345")
-    assert not whatsapp.firma_valida(url, parametros, "", "12345")
+def test_firma_del_webhook_es_hmac_sha256_del_cuerpo():
+    cuerpo = b'{"object":"whatsapp_business_account"}'
+    firma = "sha256=" + hmac.new(b"secreto", cuerpo, hashlib.sha256).hexdigest()
+    assert whatsapp.firma_valida(cuerpo, firma, "secreto")
+    assert not whatsapp.firma_valida(cuerpo + b" ", firma, "secreto")
+    assert not whatsapp.firma_valida(cuerpo, firma, "otro")
+    assert not whatsapp.firma_valida(cuerpo, "", "secreto")
+
+
+def test_lee_la_notificacion_de_meta(monkeypatch):
+    (m,) = whatsapp.mensajes_del_webhook(notificacion(CALCULISTA, "Hola", sid="wamid.1", nombre="Ana"))
+    assert m == {"id": "wamid.1", "de": CALCULISTA, "nombre": "Ana", "tipo": "texto", "texto": "Hola"}
+    (audio,) = whatsapp.mensajes_del_webhook(notificacion(CALCULISTA, audio="999"))
+    assert (audio["tipo"], audio["adjunto"], audio["mime"]) == ("audio", "999", "audio/ogg; codecs=opus")
+    (foto,) = whatsapp.mensajes_del_webhook(notificacion(CALCULISTA, "el ducto", foto="888"))
+    assert (foto["tipo"], foto["adjunto"], foto["texto"]) == ("foto", "888", "el ducto")
+
+    def con(mensaje):
+        carga = notificacion(CALCULISTA)
+        carga["entry"][0]["changes"][0]["value"]["messages"] = [{"from": CALCULISTA, "id": "x", **mensaje}]
+        return whatsapp.mensajes_del_webhook(carga)
+
+    assert con({"type": "button", "button": {"text": "Recibido"}})[0]["texto"] == "Recibido"
+    assert con({"type": "interactive", "interactive": {
+        "type": "button_reply", "button_reply": {"id": "1", "title": "Recibido"}}})[0]["texto"] == "Recibido"
+    assert con({"type": "reaction", "reaction": {"emoji": "👍"}})[0]["texto"] == "👍"
+    assert con({"type": "reaction", "reaction": {"emoji": "😂"}}) == []
+    assert con({"type": "sticker", "sticker": {"id": "1"}})[0]["tipo"] == "otro"
+
+    # Los avisos de estado (entregado, leído) y las cargas raras no son mensajes
+    estados = {"entry": [{"changes": [{"value": {"statuses": [{"id": "wamid.1", "status": "read"}]}}]}]}
+    assert whatsapp.mensajes_del_webhook(estados) == []
+    assert whatsapp.mensajes_del_webhook({}) == []
+    # Lo dirigido a otro número de la misma app no es nuestro
+    monkeypatch.setenv("WHATSAPP_TOKEN", "t")
+    monkeypatch.setenv("WHATSAPP_PHONE_NUMBER_ID", "otro-numero")
+    assert whatsapp.mensajes_del_webhook(notificacion(CALCULISTA, "Hola")) == []
 
 
 def test_normaliza_telefonos_y_reconoce_roles():
-    assert whatsapp.normalizar("whatsapp:+56 9 1234-5678") == "+56912345678"
+    assert whatsapp.normalizar("56912345678") == "+56912345678"
+    assert whatsapp.normalizar("+56 9 1234-5678") == "+56912345678"
     assert whatsapp.ocultar("+56912345678") == "…5678"
     assert whatsapp.rol_declarado("Soy calculista") == "estructura"
     assert whatsapp.rol_declarado("soy el arquitecto") == "arquitectura"
@@ -135,91 +184,160 @@ def test_normaliza_telefonos_y_reconoce_roles():
     assert whatsapp.rol_declarado("bajamos la viga") is None
 
 
-def test_adjuntos_solo_desde_twilio():
-    for url in ("https://evil.example/audio.ogg", "http://api.twilio.com/a",
-                "https://api.twilio.com.evil.example/a"):
+def test_adjunto_se_baja_en_dos_pasos_y_solo_desde_meta(monkeypatch):
+    monkeypatch.setenv("WHATSAPP_TOKEN", "token")
+    monkeypatch.setenv("WHATSAPP_PHONE_NUMBER_ID", NUMERO_ID)
+    pedidos = []
+
+    class Descarga:
+        headers = {"Content-Type": "application/octet-stream"}
+        raw = NS(read=lambda n, decode_content: b"OggS")
+        raise_for_status = staticmethod(lambda: None)
+        __enter__ = lambda self: self
+        __exit__ = lambda self, *a: None
+
+    def get(url, headers, timeout, stream=False):
+        pedidos.append((url, headers["Authorization"]))
+        if stream:
+            return Descarga()
+        return NS(raise_for_status=lambda: None, json=lambda: ficha)
+
+    monkeypatch.setattr(whatsapp.requests, "get", get)
+    ficha = {"url": "https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=999",
+             "mime_type": "audio/ogg; codecs=opus"}
+    assert whatsapp.descargar_adjunto("999") == (b"OggS", "audio/ogg; codecs=opus")
+    assert pedidos == [("https://graph.facebook.com/v23.0/999", "Bearer token"),
+                       (ficha["url"], "Bearer token")]
+
+    # El token no se le presenta a un host que no sea de Meta
+    for url in ("https://evil.example/audio.ogg", "http://lookaside.fbsbx.com/a",
+                "https://fbsbx.com.evil.example/a"):
+        ficha = {"url": url}
+        pedidos.clear()
         with pytest.raises(ValueError):
-            whatsapp.descargar_adjunto(url)
+            whatsapp.descargar_adjunto("999")
+        assert len(pedidos) == 1
+    with pytest.raises(ValueError):
+        whatsapp.descargar_adjunto("../me")
 
 
-def test_enviar_arma_la_llamada_a_twilio(monkeypatch):
-    monkeypatch.setenv("TWILIO_ACCOUNT_SID", "ACprueba")
-    monkeypatch.setenv("TWILIO_AUTH_TOKEN", "secreto")
-    monkeypatch.setenv("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
-    visto = {}
+def test_enviar_arma_la_llamada_a_la_graph_api(monkeypatch):
+    monkeypatch.setenv("WHATSAPP_TOKEN", "token")
+    monkeypatch.setenv("WHATSAPP_PHONE_NUMBER_ID", NUMERO_ID)
+    vistos = []
 
-    def post(url, data, auth, timeout):
-        visto.update(url=url, data=data, auth=auth)
-        return NS(status_code=201, json=lambda: {"sid": "SM123"})
+    def post(url, json, headers, timeout):
+        vistos.append({"url": url, "json": json, "headers": headers})
+        return NS(status_code=200, json=lambda: {"messages": [{"id": f"wamid.{len(vistos)}"}]})
 
     monkeypatch.setattr(whatsapp.requests, "post", post)
-    assert whatsapp.enviar("+56911111111", "x" * 2000, "https://img/h.png") == "SM123"
-    assert visto["url"].endswith("/Accounts/ACprueba/Messages.json")
-    assert visto["auth"] == ("ACprueba", "secreto")
-    assert visto["data"]["From"] == "whatsapp:+14155238886"
-    assert visto["data"]["To"] == "whatsapp:+56911111111"
-    assert len(visto["data"]["Body"]) == 1600 and visto["data"]["MediaUrl"] == "https://img/h.png"
+    assert whatsapp.enviar("+56911111111", "x" * 5000) == "wamid.1"
+    (texto,) = vistos
+    assert texto["url"] == f"https://graph.facebook.com/v23.0/{NUMERO_ID}/messages"
+    assert texto["headers"] == {"Authorization": "Bearer token"}
+    assert (texto["json"]["messaging_product"], texto["json"]["to"]) == ("whatsapp", "56911111111")
+    assert texto["json"]["type"] == "text" and len(texto["json"]["text"]["body"]) == 4096
 
-    monkeypatch.setattr(whatsapp.requests, "post", lambda *a, **k: NS(status_code=400))
-    with pytest.raises(RuntimeError):
+    # Con imagen: el texto va de pie de foto si cabe; si no, imagen y después texto
+    vistos.clear()
+    whatsapp.enviar("+56911111111", "Consulta H-001", "https://img/h.png")
+    assert [v["json"]["type"] for v in vistos] == ["image"]
+    assert vistos[0]["json"]["image"] == {"link": "https://img/h.png", "caption": "Consulta H-001"}
+    vistos.clear()
+    whatsapp.enviar("+56911111111", "x" * 2000, "https://img/h.png")
+    assert [v["json"]["type"] for v in vistos] == ["image", "text"]
+
+    monkeypatch.setenv("WHATSAPP_API_VERSION", "v30.0")
+    whatsapp.enviar("+56911111111", "hola")
+    assert "/v30.0/" in vistos[-1]["url"]
+
+    rechazo = NS(status_code=400, json=lambda: {"error": {"code": 131047, "message": "Re-engagement"}})
+    monkeypatch.setattr(whatsapp.requests, "post", lambda *a, **k: rechazo)
+    with pytest.raises(RuntimeError, match="131047"):
         whatsapp.enviar("+56911111111", "hola")
 
 
 def test_enlaces_para_los_qr(cliente, monkeypatch):
     datos = cliente.get("/whatsapp/roles").json()
-    assert datos["modo"] == "respaldo" and datos["unirse"] is None
+    assert datos["modo"] == "respaldo" and datos["numero"] is None
     assert {r["rol"] for r in datos["roles"]} == {"arquitectura", "estructura", "clima"}
+    assert all(r["enlace"] is None for r in datos["roles"])
 
-    monkeypatch.setenv("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
-    monkeypatch.setenv("TWILIO_SANDBOX_CODE", "sunny-tiger")
+    monkeypatch.setenv("WHATSAPP_NUMERO", "+56 9 8765 4321")
     entra(cliente, CALCULISTA, "Soy calculista")
     datos = cliente.get("/whatsapp/roles").json()
-    assert datos["unirse"] == "https://wa.me/14155238886?text=join%20sunny-tiger"
+    assert datos["numero"] == "+56987654321"
     calculista = next(r for r in datos["roles"] if r["rol"] == "estructura")
-    assert calculista["enlace"] == "https://wa.me/14155238886?text=Soy%20calculista"
+    assert calculista["enlace"] == "https://wa.me/56987654321?text=Soy%20calculista"
     assert calculista["registrados"] == 1
 
 
 # --------------------------------------------------------------------- webhook
 
-def test_webhook_exige_la_firma_cuando_hay_twilio(cliente, monkeypatch):
-    monkeypatch.setenv("TWILIO_AUTH_TOKEN", "secreto")
-    monkeypatch.setenv("API_BASE_URL", "https://api.ejemplo.cl/")
-    datos = {"From": CALCULISTA, "Body": "Soy calculista"}
-    assert cliente.post("/webhooks/whatsapp", data=datos).status_code == 403
-    assert cliente.post("/webhooks/whatsapp", data=datos,
-                        headers={"X-Twilio-Signature": "mala"}).status_code == 403
+def test_meta_verifica_el_webhook_con_el_token(cliente, monkeypatch):
+    reto = {"hub.mode": "subscribe", "hub.verify_token": "mi-token", "hub.challenge": "1158201444"}
+    assert cliente.get("/webhooks/whatsapp", params=reto).status_code == 403  # sin token configurado
+    monkeypatch.setenv("WHATSAPP_VERIFY_TOKEN", "mi-token")
+    r = cliente.get("/webhooks/whatsapp", params=reto)
+    assert r.status_code == 200 and r.text == "1158201444"
+    assert r.headers["content-type"].startswith("text/plain")
+    assert cliente.get("/webhooks/whatsapp", params={**reto, "hub.verify_token": "otro"}).status_code == 403
+    assert cliente.get("/webhooks/whatsapp", params={**reto, "hub.mode": "x"}).status_code == 403
+    assert cliente.get("/webhooks/whatsapp").status_code == 403
+
+
+def test_webhook_exige_la_firma_cuando_hay_secreto_de_la_app(cliente, monkeypatch):
+    monkeypatch.setenv("WHATSAPP_APP_SECRET", "secreto")
+    cuerpo = json.dumps(notificacion(CALCULISTA, "Soy calculista")).encode()
+    cabeceras = {"Content-Type": "application/json"}
+    assert cliente.post("/webhooks/whatsapp", content=cuerpo, headers=cabeceras).status_code == 403
+    assert cliente.post("/webhooks/whatsapp", content=cuerpo, headers={
+        **cabeceras, "X-Hub-Signature-256": "sha256=mala"}).status_code == 403
     assert cliente.get("/mensajes").json() == []
 
-    import base64
-    import hashlib
-    import hmac
-    base = "https://api.ejemplo.cl/webhooks/whatsapp" + "".join(k + datos[k] for k in sorted(datos))
-    firma = base64.b64encode(hmac.new(b"secreto", base.encode(), hashlib.sha1).digest()).decode()
-    r = cliente.post("/webhooks/whatsapp", data=datos, headers={"X-Twilio-Signature": firma})
-    assert r.status_code == 200 and r.headers["content-type"].startswith("text/xml")
+    firma = "sha256=" + hmac.new(b"secreto", cuerpo, hashlib.sha256).hexdigest()
+    r = cliente.post("/webhooks/whatsapp", content=cuerpo,
+                     headers={**cabeceras, "X-Hub-Signature-256": firma})
+    assert r.status_code == 200 and r.json() == {"ok": True, "mensajes": 1}
     assert len(cliente.get("/mensajes").json()) == 2  # el entrante y la bienvenida
 
 
-def test_webhook_sin_twilio_usa_la_llave_de_la_api(cliente, monkeypatch):
+def test_webhook_sin_la_app_de_meta_usa_la_llave_de_la_api(cliente, monkeypatch):
     monkeypatch.setattr(api, "API_KEY", "secreta")
-    datos = {"From": CALCULISTA, "Body": "hola"}
-    assert cliente.post("/webhooks/whatsapp", data=datos).status_code == 401
-    assert cliente.post("/webhooks/whatsapp", data=datos,
-                        headers={"X-Api-Key": "secreta"}).status_code == 200
-    assert cliente.post("/webhooks/whatsapp", data={"Body": "sin remitente"},
-                        headers={"X-Api-Key": "secreta"}).status_code == 422
+    carga = notificacion(CALCULISTA, "hola")
+    llave = {"X-Api-Key": "secreta"}
+    assert cliente.post("/webhooks/whatsapp", json=carga).status_code == 401
+    assert cliente.post("/webhooks/whatsapp", json=carga, headers=llave).status_code == 200
+    assert cliente.post("/webhooks/whatsapp", content=b"From=x&Body=y", headers=llave).status_code == 422
+    assert cliente.post("/webhooks/whatsapp", json=["x"], headers=llave).status_code == 422
+
+
+def test_avisos_de_estado_se_aceptan_y_no_generan_nada(cliente):
+    estados = {"object": "whatsapp_business_account", "entry": [{"changes": [{"field": "messages", "value": {
+        "statuses": [{"id": "wamid.1", "status": "delivered", "recipient_id": CALCULISTA}]}}]}]}
+    r = cliente.post("/webhooks/whatsapp", json=estados)
+    assert r.status_code == 200 and r.json()["mensajes"] == 0
+    assert cliente.get("/mensajes").json() == []
+
+
+def test_mensaje_que_no_es_texto_audio_ni_foto_pide_otro(cliente):
+    entra(cliente, CALCULISTA, "Soy calculista")
+    carga = notificacion(CALCULISTA)
+    carga["entry"][0]["changes"][0]["value"]["messages"] = [
+        {"from": CALCULISTA, "id": "wamid.st", "type": "sticker", "sticker": {"id": "1"}}]
+    assert cliente.post("/webhooks/whatsapp", json=carga).status_code == 200
+    assert "audio o un texto" in salientes(cliente)[0]["texto"]
 
 
 def test_desconocido_recibe_la_pregunta_por_su_rol(cliente):
-    entra(cliente, CALCULISTA, "join sunny-tiger")
+    entra(cliente, CALCULISTA, "Hola")
     (bienvenida,) = salientes(cliente)
     assert "Soy calculista" in bienvenida["texto"]
     assert api.repo.listar_especialistas() == []
 
 
 def test_registro_por_rol_y_cambio_de_rol(cliente):
-    entra(cliente, CALCULISTA, "Soy calculista", ProfileName="Ana")
+    entra(cliente, CALCULISTA, "Soy calculista", nombre="Ana")
     (esp,) = api.repo.listar_especialistas()
     assert (esp["rol"], esp["telefono"], esp["nombre"]) == ("estructura", "+56911111111", "Ana")
     assert "calculista" in salientes(cliente)[0]["texto"]
@@ -230,9 +348,9 @@ def test_registro_por_rol_y_cambio_de_rol(cliente):
     assert esp["rol"] == "clima"
 
 
-def test_reintento_de_twilio_no_se_procesa_dos_veces(cliente):
-    entra(cliente, CALCULISTA, "Soy calculista", sid="SM-uno")
-    entra(cliente, CALCULISTA, "Soy calculista", sid="SM-uno")
+def test_reintento_de_meta_no_se_procesa_dos_veces(cliente):
+    entra(cliente, CALCULISTA, "Soy calculista", sid="wamid.uno")
+    entra(cliente, CALCULISTA, "Soy calculista", sid="wamid.uno")
     assert len(cliente.get("/mensajes").json()) == 2
 
 
@@ -245,8 +363,8 @@ def test_mensajes_en_pantalla_no_muestran_el_telefono(cliente):
 
 def test_foto_queda_como_evidencia_sin_interpretarse(cliente):
     entra(cliente, CALCULISTA, "Soy calculista")
-    foto = "https://api.twilio.com/2010-04-01/Accounts/AC/Messages/MM/Media/ME1"
-    entra(cliente, CALCULISTA, "", NumMedia="1", MediaUrl0=foto, MediaContentType0="image/jpeg")
+    foto = "1034889452003877"  # Meta entrega el id del adjunto, no una URL
+    entra(cliente, CALCULISTA, foto=foto)
     assert "evidencia" in salientes(cliente)[0]["texto"]
     evento = next(e for e in cliente.get("/eventos").json() if e["tipo"] == "foto_recibida")
     assert evento["adjunto"] == foto and evento["actor"] == "estructura"
@@ -277,16 +395,17 @@ def test_si_el_modelo_falla_el_especialista_recibe_respuesta(cliente, monkeypatc
 
 # ------------------------------------------------- el flujo de la demo (fase 5)
 
-def test_audio_de_la_viga_genera_aviso_solo_a_clima(cliente, twilio, motor, monkeypatch):
+def test_audio_de_la_viga_genera_aviso_solo_a_clima(cliente, meta, motor, monkeypatch):
     entra(cliente, CALCULISTA, "Soy calculista")
     entra(cliente, CLIMA, "Soy clima")
-    entra(cliente, "whatsapp:+56933333333", "Soy arquitecto")
-    twilio.clear()
+    entra(cliente, "56933333333", "Soy arquitecto")
+    meta.clear()
 
     dicho = "Bajamos la viga del eje C del tercer piso a 70 centímetros"
-    audio = "https://api.twilio.com/2010-04-01/Accounts/AC/Messages/MM/Media/ME9"
+    bajados = []
     monkeypatch.setenv("TRANSCRIPCION_API_KEY", "k")
-    monkeypatch.setattr(whatsapp, "descargar_adjunto", lambda url: (b"OggS", "audio/ogg"))
+    monkeypatch.setattr(whatsapp, "descargar_adjunto",
+                        lambda media_id: bajados.append(media_id) or (b"OggS", "audio/ogg"))
     monkeypatch.setattr(transcripcion, "transcribir", lambda datos, mime: dicho)
     modelo = ModeloFalso(
         usa("buscar_elementos", {"clase": "viga", "piso": "N3"}),
@@ -295,8 +414,8 @@ def test_audio_de_la_viga_genera_aviso_solo_a_clima(cliente, twilio, motor, monk
     monkeypatch.setattr(api.canal, "_cliente_agente", modelo)
     antes = len(cliente.get("/hallazgos").json())
 
-    entra(cliente, CALCULISTA, "", sid="SM-audio", NumMedia="1", MediaUrl0=audio,
-          MediaContentType0="audio/ogg; codecs=opus")
+    entra(cliente, CALCULISTA, sid="wamid.audio", audio="772233445566")
+    assert bajados == ["772233445566"]
 
     # El agente recibió la transcripción y el resultado real del motor
     assert modelo.llamadas[0]["messages"][-1] == {"role": "user", "content": dicho}
@@ -313,9 +432,9 @@ def test_audio_de_la_viga_genera_aviso_solo_a_clima(cliente, twilio, motor, monk
     assert (guardado["elementos"], guardado["propiedad"], guardado["valor"]) == ([VIGA], "altura_m", 0.7)
 
     # Aviso solo al afectado (clima) y respuesta al autor; arquitectura no recibe nada
-    assert [s["telefono"] for s in twilio] == ["+56922222222", "+56911111111"]
-    assert cambio_id in twilio[0]["texto"] and "12 cm" in twilio[0]["texto"]
-    assert twilio[1]["texto"].startswith("Registrado")
+    assert [s["telefono"] for s in meta] == ["+56922222222", "+56911111111"]
+    assert cambio_id in meta[0]["texto"] and "12 cm" in meta[0]["texto"]
+    assert meta[1]["texto"].startswith("Registrado")
 
     tipos = [e["tipo"] for e in cliente.get("/eventos").json()]
     for esperado in ("mensaje_recibido", "audio_transcrito", "cambio_aplicado", "aviso_enviado"):
@@ -324,15 +443,14 @@ def test_audio_de_la_viga_genera_aviso_solo_a_clima(cliente, twilio, motor, monk
     # Clima acusa recibo
     entra(cliente, CLIMA, "Recibido")
     aviso = next(m for m in cliente.get("/mensajes").json() if m["tipo"] == "aviso_cambio")
-    assert aviso["acusado_en"] and cambio_id in twilio[-1]["texto"]
+    assert aviso["acusado_en"] and cambio_id in meta[-1]["texto"]
     acuse = next(e for e in cliente.get("/eventos").json() if e["tipo"] == "acuse_recibido")
     assert (acuse["actor"], acuse["cambio_id"]) == ("clima", cambio_id)
 
 
 def test_audio_sin_transcripcion_pide_texto(cliente):
     entra(cliente, CALCULISTA, "Soy calculista")
-    entra(cliente, CALCULISTA, "", NumMedia="1", MediaContentType0="audio/ogg",
-          MediaUrl0="https://api.twilio.com/2010-04-01/Accounts/AC/Messages/MM/Media/ME9")
+    entra(cliente, CALCULISTA, audio="772233445566")
     assert "no pude transcribirlo" in salientes(cliente)[0]["texto"]
 
 
@@ -376,13 +494,13 @@ def test_la_conversacion_anterior_llega_al_agente(cliente, monkeypatch):
 
 # ------------------------------------------------- consulta al aprobar (fase 4)
 
-def test_aprobar_envia_la_consulta_y_el_especialista_responde(cliente, twilio, monkeypatch):
+def test_aprobar_envia_la_consulta_y_el_especialista_responde(cliente, meta, monkeypatch):
     hid = propuesto("clima")
     entra(cliente, CLIMA, "Soy clima")
-    twilio.clear()
+    meta.clear()
 
     assert cliente.post(f"/hallazgos/{hid}/aprobar").json()["estado"] == "enviado"
-    assert twilio[0]["telefono"] == "+56922222222" and hid in twilio[0]["texto"]
+    assert meta[0]["telefono"] == "+56922222222" and hid in meta[0]["texto"]
     assert cliente.get("/eventos").json()[0]["tipo"] == "hallazgo_enviado"
 
     # Clima contesta la consulta por WhatsApp
@@ -415,11 +533,11 @@ def test_enviar_exige_que_el_coordinador_haya_aprobado(cliente):
     assert cliente.post("/hallazgos/H-999999/enviar").status_code == 404
 
 
-def test_si_twilio_falla_el_mensaje_queda_fallido_y_nada_se_cae(cliente, twilio, monkeypatch):
+def test_si_whatsapp_falla_el_mensaje_queda_fallido_y_nada_se_cae(cliente, meta, monkeypatch):
     entra(cliente, CLIMA, "Soy clima")
 
     def falla(*_a, **_k):
-        raise RuntimeError("Twilio rechazó el mensaje (HTTP 400)")
+        raise RuntimeError("WhatsApp rechazó el mensaje (HTTP 400, código 131047)")
 
     monkeypatch.setattr(whatsapp, "enviar", falla)
     assert cliente.post(f"/hallazgos/{propuesto('clima')}/aprobar").json()["estado"] == "aprobado"
@@ -473,8 +591,11 @@ def test_rutas_de_whatsapp_exigen_la_llave(cliente, monkeypatch):
     assert cliente.get("/whatsapp/roles").status_code == 200  # los QR son públicos
 
 
-def test_health_informa_el_modo_del_canal(cliente):
+def test_health_informa_el_modo_del_canal(cliente, monkeypatch):
     assert cliente.get("/health").json()["whatsapp"] == "respaldo"
+    monkeypatch.setenv("WHATSAPP_TOKEN", "token")
+    monkeypatch.setenv("WHATSAPP_PHONE_NUMBER_ID", NUMERO_ID)
+    assert cliente.get("/health").json()["whatsapp"] == "meta"
 
 
 # ------------------------------------------------------------ piezas del agente
