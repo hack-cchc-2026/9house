@@ -48,7 +48,7 @@ def test_aprobar_cambia_estado(cliente):
 
 
 def test_hallazgo_inexistente_da_404(cliente):
-    assert cliente.post("/hallazgos/H-999/aprobar").status_code == 404
+    assert cliente.post("/hallazgos/H-999999/aprobar").status_code == 404
 
 
 def test_aprobar_registra_evento(cliente):
