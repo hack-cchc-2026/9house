@@ -16,6 +16,7 @@
     "responsable": {"enum": ["arquitectura", "estructura", "clima", "coordinador"]},
     "estado": {"enum": ["propuesto", "aprobado", "descartado", "enviado", "respondido"]},
     "motivo": {"type": "string", "description": "Obligatorio si estado = descartado"},
+    "respuesta": {"type": "string", "description": "Lo que contestó el especialista por WhatsApp (estado = respondido)"},
     "observacion": {"type": "string"},
     "consulta": {"type": "string"},
     "origen_cambio": {"type": "string", "description": "Id del cambio que generó este hallazgo, si lo hay"},

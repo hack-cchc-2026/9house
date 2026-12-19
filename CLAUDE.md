@@ -145,7 +145,13 @@ Endpoints (FastAPI, todos en JSON):
 | `POST /hallazgos/{id}/alternativas` | 6 | El agente propone alternativas del catálogo |
 | `POST /hallazgos/{id}/verificar` | 6 | El motor aplica una alternativa en una copia y devuelve choques nuevos |
 | `GET /informe.pdf`, `GET /hallazgos.bcf` | 8 | Informe y exportación BCF |
-| `POST /webhooks/whatsapp` | 4–5 | Mensajes y audios entrantes |
+| `POST /webhooks/whatsapp` | 4–5 | Mensajes, audios y fotos entrantes (Twilio, firma validada) |
+| `POST /hallazgos/{id}/enviar` | 4 | Reenvía la consulta de un hallazgo aprobado (aprobar ya la envía) |
+| `GET /whatsapp/roles` | 4 | Enlaces `wa.me` por rol para los QR |
+| `GET /mensajes` | 4 | Modo de respaldo: todo lo que entró y salió por WhatsApp |
+| `POST /whatsapp/simular` | 4 | Un mensaje como si lo mandara un rol, sin teléfono |
+| `POST /whatsapp/recordatorios` | 5 | Recuerda a quien no acusó recibo |
+| `DELETE /especialistas` | 4 | Borra teléfonos y mensajes al terminar la demo |
 
 ## 7. Fases (cada una deja el producto funcionando y presentable)
 
@@ -176,7 +182,7 @@ Endpoints (FastAPI, todos en JSON):
 - **WhatsApp:** construir desde cero. Opción rápida para la demo: **sandbox de WhatsApp de Twilio**, donde cualquier número se une enviando un código; el QR abre `wa.me` con ese código y el rol ya escritos (verificar condiciones vigentes del sandbox antes de depender de él). La API oficial de Meta en modo prueba limita los destinatarios, así que no sirve para jueces desconocidos. Siempre debe existir el **modo de respaldo** que muestra los mensajes en pantalla.
 - **Demo:** la detección inicial se precalcula; en vivo solo corre el cambio por audio y la verificación.
 
-Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TRANSCRIPCION_API_KEY`, `API_BASE_URL`, `CORS_ORIGINS`. La web usa `API_URL` y `API_KEY` (solo servidor) en `web/.env.local`.
+Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TWILIO_SANDBOX_CODE`, `TRANSCRIPCION_API_KEY`, `TRANSCRIPCION_URL`, `TRANSCRIPCION_MODELO`, `CAPTURAS_BASE_URL`, `API_BASE_URL`, `CORS_ORIGINS`. La web usa `API_URL` y `API_KEY` (solo servidor) en `web/.env.local`.
 
 ## 9. Cómo trabajar en este repo
 

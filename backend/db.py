@@ -30,11 +30,22 @@ class Repo(Protocol):
     def obtener_hallazgo(self, hid: str) -> dict | None: ...
     def actualizar_hallazgo(self, hid: str, cambios: dict) -> dict | None: ...
     def registrar_evento(self, tipo: str, actor: str, hallazgo_id: str | None = None,
-                         detalle: dict | None = None) -> None: ...
+                         detalle: dict | None = None, cambio_id: str | None = None,
+                         adjunto: str | None = None) -> None: ...
     def listar_eventos(self, limite: int = 50) -> list[dict]: ...
     def insertar_hallazgos(self, hallazgos: list[dict]) -> None: ...
     def guardar_cambio(self, cambio: dict) -> None: ...
     def contar_cambios(self) -> int: ...
+    # Canales (WhatsApp): quién es quién y qué se dijo. Datos personales de
+    # la demo: borrar_datos_personales() los elimina al terminar.
+    def registrar_especialista(self, rol: str, telefono: str, nombre: str | None = None) -> dict: ...
+    def especialista_por_telefono(self, telefono: str) -> dict | None: ...
+    def listar_especialistas(self, rol: str | None = None) -> list[dict]: ...
+    def guardar_mensaje(self, mensaje: dict) -> dict: ...
+    def actualizar_mensaje(self, mid: int, cambios: dict) -> None: ...
+    def listar_mensajes(self, limite: int = 100, telefono: str | None = None) -> list[dict]: ...
+    def existe_mensaje(self, sid: str) -> bool: ...
+    def borrar_datos_personales(self) -> int: ...
 
 
 def cargar_ejemplos(prefijo: str) -> list[dict]:
@@ -61,6 +72,8 @@ class RepoMemoria:
         self._hallazgos = {h["id"]: h for h in hallazgos_iniciales()}
         self._eventos: list[dict] = []
         self._cambios: dict[str, dict] = {}
+        self._especialistas: dict[str, dict] = {}
+        self._mensajes: list[dict] = []
 
     def listar_hallazgos(self) -> list[dict]:
         return list(self._hallazgos.values())
@@ -76,8 +89,10 @@ class RepoMemoria:
         self._hallazgos = {**self._hallazgos, hid: nuevo}
         return nuevo
 
-    def registrar_evento(self, tipo, actor, hallazgo_id=None, detalle=None) -> None:
+    def registrar_evento(self, tipo, actor, hallazgo_id=None, detalle=None,
+                         cambio_id=None, adjunto=None) -> None:
         evento = {"tipo": tipo, "actor": actor, "hallazgo_id": hallazgo_id,
+                  "cambio_id": cambio_id, "adjunto": adjunto,
                   "detalle": detalle or {}, "creado_en": _ahora()}
         self._eventos = [evento, *self._eventos]
 
@@ -92,6 +107,37 @@ class RepoMemoria:
 
     def contar_cambios(self) -> int:
         return len(self._cambios)
+
+    def registrar_especialista(self, rol, telefono, nombre=None) -> dict:
+        esp = {"rol": rol, "telefono": telefono, "nombre": nombre, "creado_en": _ahora()}
+        self._especialistas = {**self._especialistas, telefono: esp}
+        return esp
+
+    def especialista_por_telefono(self, telefono) -> dict | None:
+        return self._especialistas.get(telefono)
+
+    def listar_especialistas(self, rol=None) -> list[dict]:
+        return [e for e in self._especialistas.values() if rol is None or e["rol"] == rol]
+
+    def guardar_mensaje(self, mensaje) -> dict:
+        nuevo = {**mensaje, "id": len(self._mensajes) + 1, "creado_en": _ahora()}
+        self._mensajes = [nuevo, *self._mensajes]
+        return nuevo
+
+    def actualizar_mensaje(self, mid, cambios) -> None:
+        self._mensajes = [{**m, **cambios} if m["id"] == mid else m for m in self._mensajes]
+
+    def listar_mensajes(self, limite=100, telefono=None) -> list[dict]:
+        return [m for m in self._mensajes
+                if telefono is None or m.get("telefono") == telefono][:limite]
+
+    def existe_mensaje(self, sid) -> bool:
+        return any(m.get("sid") == sid for m in self._mensajes)
+
+    def borrar_datos_personales(self) -> int:
+        n = len(self._especialistas)
+        self._especialistas, self._mensajes = {}, []
+        return n
 
 
 class RepoSupabase:
@@ -134,10 +180,12 @@ class RepoSupabase:
          .eq("proyecto_id", self._proyecto_id).eq("id", hid).execute())
         return nuevo
 
-    def registrar_evento(self, tipo, actor, hallazgo_id=None, detalle=None) -> None:
+    def registrar_evento(self, tipo, actor, hallazgo_id=None, detalle=None,
+                         cambio_id=None, adjunto=None) -> None:
         self._db.table("eventos").insert({
             "proyecto_id": self._proyecto_id, "tipo": tipo, "actor": actor,
-            "hallazgo_id": hallazgo_id, "detalle": detalle or {},
+            "hallazgo_id": hallazgo_id, "cambio_id": cambio_id, "adjunto": adjunto,
+            "detalle": detalle or {},
         }).execute()
 
     def listar_eventos(self, limite: int = 50) -> list[dict]:
@@ -163,6 +211,54 @@ class RepoSupabase:
     def contar_cambios(self) -> int:
         return (self._db.table("cambios").select("id", count="exact")
                 .eq("proyecto_id", self._proyecto_id).execute().count or 0)
+
+    _COLS_ESPECIALISTA = "rol, telefono, nombre, creado_en"
+
+    def registrar_especialista(self, rol, telefono, nombre=None) -> dict:
+        # Un teléfono, un rol: volver a escanear otro QR cambia el rol.
+        fila = {"proyecto_id": self._proyecto_id, "rol": rol, "telefono": telefono, "nombre": nombre}
+        self._db.table("especialistas").upsert(fila, on_conflict="proyecto_id,telefono").execute()
+        return {"rol": rol, "telefono": telefono, "nombre": nombre}
+
+    def especialista_por_telefono(self, telefono) -> dict | None:
+        filas = (self._db.table("especialistas").select(self._COLS_ESPECIALISTA)
+                 .eq("proyecto_id", self._proyecto_id).eq("telefono", telefono).execute().data)
+        return filas[0] if filas else None
+
+    def listar_especialistas(self, rol=None) -> list[dict]:
+        consulta = (self._db.table("especialistas").select(self._COLS_ESPECIALISTA)
+                    .eq("proyecto_id", self._proyecto_id))
+        if rol:
+            consulta = consulta.eq("rol", rol)
+        return consulta.execute().data
+
+    def guardar_mensaje(self, mensaje) -> dict:
+        fila = {**mensaje, "proyecto_id": self._proyecto_id}
+        guardado = self._db.table("mensajes").insert(fila).execute().data[0]
+        return {k: v for k, v in guardado.items() if k != "proyecto_id"}
+
+    def actualizar_mensaje(self, mid, cambios) -> None:
+        (self._db.table("mensajes").update(cambios)
+         .eq("proyecto_id", self._proyecto_id).eq("id", mid).execute())
+
+    def listar_mensajes(self, limite=100, telefono=None) -> list[dict]:
+        consulta = (self._db.table("mensajes")
+                    .select("id, sid, direccion, telefono, rol, tipo, texto, media_url, hallazgo_id, "
+                            "cambio_id, estado, requiere_acuse, acusado_en, recordado_en, creado_en")
+                    .eq("proyecto_id", self._proyecto_id))
+        if telefono:
+            consulta = consulta.eq("telefono", telefono)
+        return consulta.order("id", desc=True).limit(limite).execute().data
+
+    def existe_mensaje(self, sid) -> bool:
+        return bool(self._db.table("mensajes").select("id")
+                    .eq("proyecto_id", self._proyecto_id).eq("sid", sid).limit(1).execute().data)
+
+    def borrar_datos_personales(self) -> int:
+        self._db.table("mensajes").delete().eq("proyecto_id", self._proyecto_id).execute()
+        borrados = (self._db.table("especialistas").delete()
+                    .eq("proyecto_id", self._proyecto_id).execute().data)
+        return len(borrados or [])
 
 
 def crear_repo() -> Repo:
