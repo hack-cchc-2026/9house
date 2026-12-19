@@ -32,6 +32,9 @@ class Repo(Protocol):
     def registrar_evento(self, tipo: str, actor: str, hallazgo_id: str | None = None,
                          detalle: dict | None = None) -> None: ...
     def listar_eventos(self, limite: int = 50) -> list[dict]: ...
+    def insertar_hallazgos(self, hallazgos: list[dict]) -> None: ...
+    def guardar_cambio(self, cambio: dict) -> None: ...
+    def contar_cambios(self) -> int: ...
 
 
 def cargar_ejemplos(prefijo: str) -> list[dict]:
@@ -57,6 +60,7 @@ class RepoMemoria:
     def __init__(self) -> None:
         self._hallazgos = {h["id"]: h for h in hallazgos_iniciales()}
         self._eventos: list[dict] = []
+        self._cambios: dict[str, dict] = {}
 
     def listar_hallazgos(self) -> list[dict]:
         return list(self._hallazgos.values())
@@ -79,6 +83,15 @@ class RepoMemoria:
 
     def listar_eventos(self, limite: int = 50) -> list[dict]:
         return self._eventos[:limite]
+
+    def insertar_hallazgos(self, hallazgos: list[dict]) -> None:
+        self._hallazgos = {**self._hallazgos, **{h["id"]: h for h in hallazgos}}
+
+    def guardar_cambio(self, cambio: dict) -> None:
+        self._cambios[cambio["id"]] = cambio
+
+    def contar_cambios(self) -> int:
+        return len(self._cambios)
 
 
 class RepoSupabase:
@@ -132,6 +145,24 @@ class RepoSupabase:
                 .select("tipo, actor, hallazgo_id, cambio_id, adjunto, detalle, creado_en")
                 .eq("proyecto_id", self._proyecto_id)
                 .order("creado_en", desc=True).limit(limite).execute().data)
+
+    def insertar_hallazgos(self, hallazgos: list[dict]) -> None:
+        filas = [{"id": h["id"], "proyecto_id": self._proyecto_id, "tipo": h["tipo"],
+                  "severidad": h["severidad"], "estado": h["estado"],
+                  "responsable": h.get("responsable"), "piso": h.get("piso"), "datos": h}
+                 for h in hallazgos]
+        self._hallazgos().upsert(filas, on_conflict="proyecto_id,id").execute()
+
+    def guardar_cambio(self, cambio: dict) -> None:
+        self._db.table("cambios").upsert({
+            "id": cambio["id"], "proyecto_id": self._proyecto_id,
+            "origen": cambio["origen"], "autor": cambio["autor"],
+            "texto": cambio["texto"], "datos": cambio,
+        }, on_conflict="proyecto_id,id").execute()
+
+    def contar_cambios(self) -> int:
+        return (self._db.table("cambios").select("id", count="exact")
+                .eq("proyecto_id", self._proyecto_id).execute().count or 0)
 
 
 def crear_repo() -> Repo:

@@ -29,3 +29,6 @@ Una línea de contexto, la decisión y por qué. Lo más nuevo arriba.
 | Vie 18, 20:00 | Contrato JSON con esquemas (`contrato/`) antes de programar | Cuatro personas en paralelo, tres remotas: cada pieza avanza con ejemplos falsos sin esperar a las otras |
 | Vie 18, 20:00 | IFC + IfcOpenShell/IfcClash para la geometría | Formato abierto del Estándar BIM para Proyectos Públicos; geometría exacta y repetible en código, no en la IA |
 | Vie 18, 20:00 | Datos BIM4LCA (edificio de oficinas) | Modelos públicos reales con arquitectura, estructura y clima separados, licencia CC BY-SA 4.0 |
+| Sáb 19 04:30 | Fase 5: POST /cambios aplica el cambio en una copia del IFC en /tmp y re-detecta solo los ductos dentro de la caja del elemento ampliada 5 m | El cambio en vivo tarda ~8 s en vez de los ~2 min de la detección completa; los IFC de data/ nunca se tocan |
+| Sáb 19 04:30 | altura_m escala el perfil de la viga manteniendo el borde superior fijo, clonando antes la representación (copy_deep) | Las vigas de un tipo comparten perfil: sin clonar, cambiar una cambiaba sus ~50 hermanas; el tope fijo refleja que la viga cuelga de la losa |
+| Sáb 19 04:30 | El despliegue sin IFC (Vercel) responde 503 en POST /cambios | La geometría corre donde están los modelos (local/contenedor); el resto de la API sigue sirviendo |
