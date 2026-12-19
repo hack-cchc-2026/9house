@@ -80,3 +80,51 @@ export const verificarAlternativa = (id: string, alternativa: Pick<Alternativa, 
     method: "POST",
     body: JSON.stringify({ id: alternativa.id, accion: alternativa.accion, parametros: {} }),
   });
+
+// ---- Bitácora, WhatsApp y modo de respaldo
+
+export interface Hito { actor: string; en: string; hallazgo?: string; motivo?: string }
+
+export interface RegistroCambio {
+  id: string;
+  texto: string;
+  pidio: string;
+  origen: string;
+  en: string;
+  elementos: string[];
+  propiedad?: string;
+  valor?: number;
+  hallazgos: string[];
+  afectados: string[];
+  avisos_entregados: number;
+  acuses: Hito[];
+  recordatorios: Hito[];
+  aprobados: Hito[];
+  descartados: Hito[];
+}
+
+export interface RolWhatsapp { rol: string; nombre: string; texto: string; enlace: string; registrados: number }
+export interface RolesWhatsapp { modo: string; numero: string | null; roles: RolWhatsapp[] }
+
+export interface Mensaje {
+  id: number;
+  direccion: "entrante" | "saliente";
+  telefono: string | null;
+  rol: string | null;
+  tipo: string;
+  texto: string | null;
+  estado: string;
+  creado_en: string;
+}
+
+export const listarBitacora = () => pedir<RegistroCambio[]>("/bitacora");
+export const rolesWhatsapp = () => pedir<RolesWhatsapp>("/whatsapp/roles");
+export const listarMensajes = (limite = 40) => pedir<Mensaje[]>(`/mensajes?limite=${limite}`);
+export const simularMensaje = (rol: string, texto: string) =>
+  pedir<{ respuestas: Mensaje[] }>("/whatsapp/simular", {
+    method: "POST",
+    body: JSON.stringify({ rol, texto }),
+  });
+
+const HORA = new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Santiago" });
+export const hora = (iso: string) => HORA.format(new Date(iso));

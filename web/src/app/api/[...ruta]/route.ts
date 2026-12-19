@@ -9,11 +9,13 @@ const API_KEY = process.env.API_KEY ?? "";
 const PERMITIDAS: Record<string, RegExp[]> = {
   GET: [
     /^health$/, /^proyecto$/, /^hallazgos$/, /^eventos$/, /^precios$/,
-    /^mensajes$/, /^whatsapp\/roles$/, /^informe\.pdf$/, /^hallazgos\.bcf$/,
+    /^mensajes$/, /^whatsapp\/roles$/, /^bitacora$/, /^informe\.pdf$/, /^hallazgos\.bcf$/,
   ],
   POST: [
     /^hallazgos\/H-\d{3,}\/(aprobar|descartar|redactar|alternativas|verificar)$/,
     /^hallazgos\/redactar$/,
+    // Modo de respaldo de la demo: un mensaje como si lo mandara un rol, sin teléfono
+    /^whatsapp\/simular$/,
   ],
 };
 

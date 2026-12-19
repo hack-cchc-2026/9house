@@ -36,6 +36,7 @@ class Repo(Protocol):
     def insertar_hallazgos(self, hallazgos: list[dict]) -> None: ...
     def guardar_cambio(self, cambio: dict) -> None: ...
     def contar_cambios(self) -> int: ...
+    def listar_cambios(self, limite: int = 50) -> list[dict]: ...
     # Canales (WhatsApp): quién es quién y qué se dijo. Datos personales de
     # la demo: borrar_datos_personales() los elimina al terminar.
     def registrar_especialista(self, rol: str, telefono: str, nombre: str | None = None) -> dict: ...
@@ -103,10 +104,15 @@ class RepoMemoria:
         self._hallazgos = {**self._hallazgos, **{h["id"]: h for h in hallazgos}}
 
     def guardar_cambio(self, cambio: dict) -> None:
-        self._cambios[cambio["id"]] = cambio
+        anterior = self._cambios.get(cambio["id"], {})
+        self._cambios = {**self._cambios, cambio["id"]: {
+            **cambio, "creado_en": anterior.get("creado_en") or _ahora()}}
 
     def contar_cambios(self) -> int:
         return len(self._cambios)
+
+    def listar_cambios(self, limite: int = 50) -> list[dict]:
+        return sorted(self._cambios.values(), key=lambda c: c["creado_en"], reverse=True)[:limite]
 
     def registrar_especialista(self, rol, telefono, nombre=None) -> dict:
         esp = {"rol": rol, "telefono": telefono, "nombre": nombre, "creado_en": _ahora()}
@@ -211,6 +217,12 @@ class RepoSupabase:
     def contar_cambios(self) -> int:
         return (self._db.table("cambios").select("id", count="exact")
                 .eq("proyecto_id", self._proyecto_id).execute().count or 0)
+
+    def listar_cambios(self, limite: int = 50) -> list[dict]:
+        filas = (self._db.table("cambios").select("datos, creado_en")
+                 .eq("proyecto_id", self._proyecto_id)
+                 .order("creado_en", desc=True).limit(limite).execute().data)
+        return [{**f["datos"], "creado_en": f["creado_en"]} for f in filas]
 
     _COLS_ESPECIALISTA = "rol, telefono, nombre, creado_en"
 
