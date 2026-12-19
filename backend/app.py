@@ -262,6 +262,14 @@ def recordatorios(minutos: int = 30):
     return {"enviados": [servicio.vista(m) for m in canal.recordar(min(max(minutos, 0), 24 * 60))]}
 
 
+@app.post("/whatsapp/resumen", dependencies=[Depends(exigir_llave)])
+def resumen_diario():
+    """El resumen del día al coordinador ('resumen diario al jefe', fase 8).
+    Lo llama la web o un cron; el texto es determinista, sin agente."""
+    texto, mensajes = canal.resumen_diario()
+    return {"texto": texto, "mensajes": [servicio.vista(m) for m in mensajes]}
+
+
 @app.delete("/especialistas", dependencies=[Depends(exigir_llave)])
 def borrar_especialistas():
     """Borra teléfonos y mensajes: los datos de los jueces no sobreviven a la demo."""
