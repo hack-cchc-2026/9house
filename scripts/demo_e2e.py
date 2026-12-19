@@ -54,8 +54,17 @@ for h in hallazgos:
 ok(f"Bandeja: {len(hallazgos)} hallazgos · " +
    " · ".join(f"{t}: {n}" for t, n in sorted(por_tipo.items(), key=lambda x: -x[1])))
 
-# Fase 3: el coordinador decide
+# Fases 3 y 6: los agentes dejan el hallazgo listo antes de que el coordinador decida
 primero = hallazgos[0]["id"]
+redactado = c.post(f"/hallazgos/{primero}/redactar").json()
+assert redactado.get("consulta") and redactado.get("observacion"), "El redactor no dejó la consulta"
+ok(f"Agente redactor: {redactado['consulta'][:110]}…")
+propuestas = c.post(f"/hallazgos/{primero}/alternativas").json().get("alternativas", [])
+assert propuestas, "El agente no propuso alternativas del catálogo"
+ok("Agente de alternativas: " + " · ".join(
+    f"{a['accion']} ({a['requiere']})" for a in propuestas))
+
+# Fase 3: el coordinador decide
 c.post(f"/hallazgos/{primero}/aprobar")
 segundo = hallazgos[1]["id"]
 c.post(f"/hallazgos/{segundo}/descartar", json={"motivo": "Demo: ducto fuera de servicio"})
