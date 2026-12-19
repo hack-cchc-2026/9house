@@ -1,0 +1,20 @@
+[
+ {"tipo": "viga_ducto", "especialidad": "estructura", "elemento": "2_Jd4SomH6OAsbdW5OBhqA",
+  "accion": "mover", "delta_m": [0, 0, -0.30],
+  "relato": "Estructura bajó 30 cm una viga del piso 3 y quedó atravesando los ductos de clima que pasan bajo ella"},
+ {"tipo": "losa_sin_pasada", "especialidad": "estructura", "elemento": "1zvGpGHrD39OKKFPhQYWR$",
+  "accion": "mover", "delta_m": [0, 0, -0.15],
+  "relato": "Estructura bajó 15 cm una losa del piso 4 y ahora la cruzan ductos sin pasada prevista"},
+ {"tipo": "cielo_bajo_altura", "especialidad": "arquitectura", "elemento": "1lYeBK2wXA8B6wRKVRIJyA",
+  "accion": "mover", "delta_m": [0, 0, -0.30],
+  "relato": "Arquitectura bajó 30 cm el cielo de una sala del piso 3: la altura libre queda en 2,20 m (mínimo 2,35 m)"},
+ {"tipo": "muro_sobre_pilar", "especialidad": "arquitectura", "elemento": "2Ps55StZr5yRhh62nE9qKg",
+  "accion": "mover", "delta_m": [1.764, -2.077, 0],
+  "relato": "Arquitectura corrió 2,7 m un tabique del piso 4 para agrandar una sala y quedó montado sobre pilares"},
+ {"tipo": "vano_distinto", "especialidad": "arquitectura", "elemento": "2VX4BjpeH0owRIy70oVg0O",
+  "accion": "ancho_ventana", "ancho_m": 1.86,
+  "relato": "Arquitectura agrandó una ventana del piso 3 de 1,61 a 1,86 m; el vano de estructura sigue en 1,40 m"},
+ {"tipo": "holgura_mantencion", "especialidad": "estructura", "elemento": "1YfgGcuGj0Au6KRNLwwSen",
+  "accion": "acercar_a_ductos",
+  "relato": "Estructura bajó una viga del piso 4 hasta dejarla a 5 cm de un ducto: no queda espacio para mantención"}
+]

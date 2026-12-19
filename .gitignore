@@ -13,3 +13,7 @@ data/_descargas/
 .vercel
 .vercel
 data/revisiones/
+
+# IFC de demo y revisión B: se regeneran con scripts/plantar_errores.py
+data/ifc/demo/*.ifc
+data/ifc/rev_b/*.ifc

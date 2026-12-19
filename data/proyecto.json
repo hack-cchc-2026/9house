@@ -1,6 +1,6 @@
 {
  "nombre": "BIM4LCA oficinas (hormigón)",
- "carpeta": "data/ifc/original",
+ "carpeta": "data/ifc/demo",
  "pisos": [
   "Sea Level",
   "Fundación",
