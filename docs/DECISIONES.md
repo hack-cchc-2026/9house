@@ -4,6 +4,7 @@ Una línea de contexto, la decisión y por qué. Lo más nuevo arriba.
 
 | Fecha y hora | Decisión | Por qué |
 | --- | --- | --- |
+| Sáb 19, 02:00 | Llave compartida opcional (`API_KEY` + header `X-Api-Key`) en aprobar/descartar y `/eventos` | La API desplegada es pública: sin esto cualquiera aprueba hallazgos. Sin la variable queda abierta (desarrollo y pruebas); JWT por rol cuando haya más de un coordinador |
 | Sáb 19, 01:40 | `RepoMemoria` y `make sembrar` cargan `data/hallazgos.json` (motor) si existe, si no los ejemplos | La detección real llega igual a la web con o sin Supabase; una sola fuente para memoria y siembra |
 | Sáb 19, 01:00 | Fase 1 detecta solo cruces estructura×clima (`viga_ducto`, `losa_sin_pasada`, `holgura_mantencion`) | Son los únicos donde intersección = incompatibilidad; un muro que envuelve a su pilar o un cielo junto a un ducto son legítimos y llenarían la bandeja de falsos positivos. Los otros tres tipos son reglas con criterio (fase 2) |
 | Sáb 19, 01:00 | Cañerías (26.000 `IfcPipe*` del IFC de HVAC) fuera de la detección | Son red sanitaria/calefacción, no clima; triplican el tiempo de geometría sin aportar a los seis tipos |
