@@ -113,6 +113,14 @@ def eventos(limite: int = 50):
     return repo.listar_eventos(min(max(limite, 1), 200))
 
 
+@app.get("/bitacora", dependencies=[Depends(exigir_llave)])
+def ver_bitacora(limite: int = 20):
+    """Cada cambio con quién lo pidió, a quién se avisó, quién acusó recibo y
+    qué aprobó el coordinador: el respaldo para cobrar un adicional."""
+    from backend import bitacora
+    return bitacora.armar(repo.listar_cambios(min(max(limite, 1), 50)), repo.listar_eventos(200))
+
+
 _ESQUEMA_CAMBIO = None
 
 
