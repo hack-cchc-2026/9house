@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 # pruebas corren en memoria aunque exista un .env con llaves reales.
 os.environ["SUPABASE_URL"] = ""
 os.environ["SUPABASE_SERVICE_KEY"] = ""
+os.environ["API_KEY"] = ""
 
 from backend.app import app  # noqa: E402
 
