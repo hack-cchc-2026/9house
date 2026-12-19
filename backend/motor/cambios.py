@@ -24,7 +24,7 @@ import ifcopenshell.util.unit
 import numpy as np
 
 from .choques import DUCTOS
-from .ingesta import piso_de, rutas_modelos, tabla_pisos
+from .ingesta import RAIZ, piso_de, rutas_modelos, tabla_pisos
 
 MARGEN_M = 5.0  # radio de la re-detección acotada
 TOLERANCIA_M = 0.01
@@ -143,13 +143,14 @@ def aplicar(cambio: dict, carpeta: Path | None = None) -> tuple[list[dict], str]
     if elemento is None:
         raise LookupError(f"No existe el elemento {cambio['elementos'][0]} en los modelos")
 
-    # Copia de la revisión: UN archivo fijo por especialidad en /tmp.
-    # El nombre lo pone el sistema (el texto del cliente, como "revision",
-    # jamás toca la ruta) y cada cambio sobrescribe el anterior, así /tmp
-    # no crece sin límite. ponytail: una revisión viva a la vez; si fase 6
-    # necesita historial, se versiona aquí.
-    carpeta_rev = Path(tempfile.gettempdir()) / "compatibiliza_rev"
-    carpeta_rev.mkdir(exist_ok=True)
+    # Copia de la revisión: UN archivo fijo por especialidad en una carpeta
+    # propia de la app (gitignoreada), no en el /tmp compartido del sistema
+    # (nombre predecible = symlink de otro usuario). El nombre lo pone el
+    # sistema: el texto del cliente, como "revision", jamás toca la ruta.
+    # ponytail: una revisión viva a la vez; si fase 6 necesita historial,
+    # se versiona aquí.
+    carpeta_rev = RAIZ / "data" / "revisiones"
+    carpeta_rev.mkdir(parents=True, exist_ok=True)
     copia = carpeta_rev / f"{esp_cambio}.ifc"
     shutil.copy(rutas[esp_cambio], copia)
     modelo = ifcopenshell.open(str(copia))
