@@ -145,6 +145,8 @@ def test_firma_del_webhook_es_hmac_sha256_del_cuerpo():
 
 
 def test_lee_la_notificacion_de_meta(monkeypatch):
+    # Sin filtro de número: el .env real de quien corre las pruebas no debe influir
+    monkeypatch.delenv("WHATSAPP_PHONE_NUMBER_ID", raising=False)
     (m,) = whatsapp.mensajes_del_webhook(notificacion(CALCULISTA, "Hola", sid="wamid.1", nombre="Ana"))
     assert m == {"id": "wamid.1", "de": CALCULISTA, "nombre": "Ana", "tipo": "texto", "texto": "Hola"}
     (audio,) = whatsapp.mensajes_del_webhook(notificacion(CALCULISTA, audio="999"))
