@@ -21,10 +21,12 @@ TIPOS_POR_ESPECIALIDAD = {
     "estructura": ["IfcBeam", "IfcColumn", "IfcSlab", "IfcWall"],
     "clima": DUCTOS,
 }
-# (esp_a, clases_a, esp_b, clases_b, tipo, severidad, responsable)
+# (esp_a, clases_a, esp_b, clases_b, tipo, severidad, responsable, penetración mínima)
 PAREJAS_CHOQUE = [
-    ("estructura", ["IfcBeam"], "clima", DUCTOS, "viga_ducto", "alta", "clima"),
-    ("estructura", ["IfcSlab"], "clima", DUCTOS, "losa_sin_pasada", "alta", "estructura"),
+    ("estructura", ["IfcBeam"], "clima", DUCTOS, "viga_ducto", "alta", "clima", 0.01),
+    ("estructura", ["IfcSlab"], "clima", DUCTOS, "losa_sin_pasada", "alta", "estructura", 0.01),
+    # 5 cm: un tabique que solo roza o remata contra el pilar no es hallazgo
+    ("arquitectura", ["IfcWall"], "estructura", ["IfcColumn"], "muro_sobre_pilar", "media", "arquitectura", 0.05),
 ]
 HOLGURA_MIN_M = 0.10
 TOLERANCIA_M = 0.01  # ignora roces menores a 1 cm
@@ -85,12 +87,14 @@ def detectar(modelos: dict[str, ifcopenshell.file]) -> list[dict]:
             "_magnitud": abs(res.distance),
         }
 
-    for esp_a, clases_a, esp_b, clases_b, tipo, sev, resp in PAREJAS_CHOQUE:
+    for esp_a, clases_a, esp_b, clases_b, tipo, sev, resp, minimo in PAREJAS_CHOQUE:
         a, b = _elems(conjuntos, esp_a, clases_a), _elems(conjuntos, esp_b, clases_b)
         if not a or not b:
             continue
         gids_a = {e.GlobalId for e in a}
-        for res in arbol.clash_intersection_many(a, b, tolerance=TOLERANCIA_M, check_all=True):
+        for res in arbol.clash_intersection_many(a, b, tolerance=minimo, check_all=True):
+            if abs(res.distance) < minimo:
+                continue
             agregar(res, tipo, sev, resp, esp_a, esp_b,
                     lambda d: {"penetracion_m": round(d, 3)}, gids_a)
 
@@ -107,7 +111,12 @@ def detectar(modelos: dict[str, ifcopenshell.file]) -> list[dict]:
                     lambda d: {"distancia_m": round(d, 3), "minimo_m": HOLGURA_MIN_M},
                     gids_vigas)
 
-    orden = sorted(hallazgos.values(),
+    return list(hallazgos.values())
+
+
+def ordenar_y_numerar(hallazgos: list[dict]) -> list[dict]:
+    """Orden por severidad y magnitud; asigna los ids H-001, H-002, ..."""
+    orden = sorted(hallazgos,
                    key=lambda h: (ORDEN_SEVERIDAD[h["severidad"]], -h["_magnitud"]))
     for i, h in enumerate(orden, 1):
         h.pop("_magnitud")
