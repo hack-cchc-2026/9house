@@ -19,7 +19,9 @@ Si no hay dos teléfonos, Clima se hace desde `/app/jueces` ("Mensajes en vivo",
 2. La web apunta al motor en Railway (`API_URL` de compatibiliza-web en Vercel). Sin eso, "Verificar" y los cambios escritos desde Jueces responden 503.
 3. Los dos teléfonos registrados: en `/app/jueces`, Calculista y Clima muestran "1 registrado" o más.
 4. En el teléfono 1, el audio ya grabado, sin enviar: "La viga del eje 3 entre D y E del tercer piso la subimos a 70 centímetros de alto".
+   **Ojo con el valor:** si un ensayo (o el sábado: C-003 la dejó en 0,70) ya puso la viga en ese alto, el agente responde que ya está así y no registra nada. Mirar el último valor en la bitácora y grabar el audio con uno distinto (65 o 75), salvo que Paul haya resembrado.
 5. Pestañas abiertas en este orden: `/app/jueces`, `/app/bitacora`, `/app`.
+   Disparar el resumen del día para que se vea en "Mensajes en vivo": `curl -X POST $API/whatsapp/resumen -H "X-Api-Key: $LLAVE"`.
 6. Para ensayar se puede repetir el cambio: cada ensayo crea un C-00X nuevo con sus choques. Antes de la demo final, Paul resiembra la base (`make sembrar`, solo él y avisando).
 
 ## Pasos
@@ -31,7 +33,7 @@ Si no hay dos teléfonos, Clima se hace desde `/app/jueces` ("Mensajes en vivo",
 | 3 | Calculista envía el audio | En "Mensajes en vivo": el audio transcrito y, en 10 a 20 s, la respuesta "Quedó registrado el cambio C-00X… N conflictos nuevos con clima" | Escribir el mismo texto como Estructura en "Mensajes en vivo" |
 | 4 | "Solo se avisa a quien le afecta." Clima muestra su teléfono | Aviso a Clima con borde naranja en pantalla; a Calculista y Arquitectura no les llega nada | Mostrar el aviso en pantalla |
 | 5 | Clima responde "recibido" | "Gracias. Quedó registrado tu acuse de recibo de C-00X" | Escribir "recibido" como Clima en pantalla |
-| 6 | Abre `/app/bitacora`: "Todo queda registrado: quién pidió, por qué canal, a quién se avisó y quién confirmó." | Tarjeta del C-00X con Pidió, Conflictos nuevos, Se avisó a, Confirmó recibo | — |
+| 6 | Abre `/app/bitacora`: "Todo queda registrado: quién pidió, por qué canal, a quién se avisó y quién confirmó. Y el jefe recibe el resumen del día por WhatsApp sin pedirlo." | Tarjeta del C-00X con Pidió, Conflictos nuevos, Se avisó a, Confirmó recibo; el resumen del día quedó en Mensajes en vivo | — |
 | 7 | Clic en el primer H-xxxx del cambio | La bandeja abre "Nuevo, por el cambio C-00X: Una viga choca con N ductos de clima" | Buscarlo en Urgentes |
 | 8 | "Proponer alternativas": "El agente propone del catálogo; el motor prueba cada una en una copia del modelo y calcula el costo." | Alternativas con choques nuevos y costo en pesos; la pasada con refuerzo marcada para el calculista | Si tarda más de 30 s, seguir al paso 9 |
 | 9 | "Redactar la consulta" y "Aprobar y avisar a Clima" | Consulta RDI redactada; aviso "Aprobado. Clima recibirá la consulta" | — |
@@ -53,10 +55,10 @@ Cierre en una frase: "La IA lee, propone y redacta; el código calcula y verific
 
 - **¿Por qué esta arquitectura?** El motor es determinista (IfcOpenShell): la geometría y los choques los calcula código, no la IA. La IA solo interpreta el mensaje, propone del catálogo y redacta. Detalle en `docs/DECISIONES.md`.
 - **¿Cómo escala?** La detección inicial se precalcula una vez por revisión; cada cambio re-detecta solo los elementos cercanos, por eso responde en segundos. El motor corre con los modelos en memoria (Railway); la web y la API de lectura, en Vercel; los datos, en Supabase.
-- **¿Y si la IA se equivoca?** Ningún cambio de geometría se acepta sin que el motor lo verifique, y nada sale a un especialista sin aprobación del coordinador. Si no entiende el mensaje, pregunta.
+- **¿Y si la IA se equivoca?** Ningún cambio de geometría se acepta sin que el motor lo verifique, y nada sale a un especialista sin aprobación del coordinador. Si no entiende el mensaje, pregunta: en la prueba real del sábado un audio llegó transcrito sin el piso, el agente encontró una viga con ese nombre en cada piso y pidió aclarar cuál antes de tocar nada (C-005 en la bitácora, por si piden verlo).
 - **¿Qué pasa con los datos personales?** Los teléfonos se usan solo en la demo; en pantalla se ven los últimos 4 dígitos y `DELETE /especialistas` los borra al terminar.
 
 ## Después de la demo
 
 1. `DELETE /especialistas` (borra teléfonos y mensajes de los jueces).
-2. Revocar todas las llaves compartidas por chat durante el evento (Anthropic, Groq, Twilio, Meta, Supabase service key).
+2. Revocar todas las llaves compartidas por chat durante el evento (Anthropic, Groq, Meta —token y verify token del webhook—, Supabase service key).
