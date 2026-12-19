@@ -1,7 +1,8 @@
 """API de Compatibiliza.
 
-Fase 0: devuelve los ejemplos del contrato para que la web y los agentes
-avancen sin esperar al motor. Cada pieza reemplaza su parte por la real.
+Sirve los hallazgos reales de data/hallazgos.json (los escribe
+scripts/detectar.py). Si aún no existen, usa los ejemplos del contrato
+para que la web y los agentes avancen igual.
 """
 import json
 from pathlib import Path
@@ -12,21 +13,24 @@ from pydantic import BaseModel
 
 RAIZ = Path(__file__).resolve().parent.parent
 EJEMPLOS = RAIZ / "contrato" / "ejemplos"
+DATOS = RAIZ / "data"
 
-app = FastAPI(title="Compatibiliza", version="0.0.1")
+app = FastAPI(title="Compatibiliza", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
-def _hallazgos_ejemplo() -> dict[str, dict]:
-    out = {}
-    for f in sorted(EJEMPLOS.glob("hallazgo_*.json")):
-        h = json.loads(f.read_text(encoding="utf-8"))
-        out[h["id"]] = h
-    return out
+def _hallazgos_iniciales() -> dict[str, dict]:
+    reales = DATOS / "hallazgos.json"
+    if reales.exists():
+        return {h["id"]: h for h in json.loads(reales.read_text(encoding="utf-8"))}
+    return {h["id"]: h for h in
+            (json.loads(f.read_text(encoding="utf-8"))
+             for f in sorted(EJEMPLOS.glob("hallazgo_*.json")))}
 
 
-# Estado en memoria mientras no exista Supabase (fase 1).
-HALLAZGOS = _hallazgos_ejemplo()
+# Estado en memoria; los cambios de estado se pierden al reiniciar.
+# ponytail: JSON en disco en vez de Supabase; Postgres cuando haya más de un proceso.
+HALLAZGOS = _hallazgos_iniciales()
 
 
 class Descarte(BaseModel):
@@ -35,12 +39,14 @@ class Descarte(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "fase": 0}
+    return {"ok": True, "fase": 1}
 
 
 @app.get("/proyecto")
 def proyecto():
-    # TODO fase 0 (Danilo): elementos por especialidad y piso, URLs de los .glb.
+    real = DATOS / "proyecto.json"
+    if real.exists():
+        return json.loads(real.read_text(encoding="utf-8"))
     return {"nombre": "BIM4LCA oficinas", "especialidades": ["arquitectura", "estructura", "clima"], "modelos": []}
 
 
