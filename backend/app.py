@@ -7,6 +7,7 @@ queda en la bitácora de eventos.
 """
 import json
 import os
+import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -37,7 +38,7 @@ def exigir_llave(x_api_key: str = Header(default="")) -> None:
     ponytail: una llave compartida basta para la demo; identidad real (JWT
     de Supabase por rol) cuando haya más de un coordinador.
     """
-    if API_KEY and x_api_key != API_KEY:
+    if API_KEY and not secrets.compare_digest(x_api_key, API_KEY):
         raise HTTPException(401, "Falta o no calza X-Api-Key")
 
 
