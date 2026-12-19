@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { hora, listarBitacora, type Hito, type RegistroCambio } from "@/lib/api";
 import { nombreEspecialidad } from "@/lib/hallazgos";
 import { useSondeo } from "@/lib/useSondeo";
@@ -54,7 +56,16 @@ function Registro({ cambio: c }: { cambio: RegistroCambio }) {
         <Dato titulo="Pidió">{nombreEspecialidad(c.pidio)}, {ORIGEN[c.origen] ?? c.origen}</Dato>
         <Dato titulo="Conflictos nuevos">
           {conflictos === 0 ? "Ninguno" : (
-            <span className="text-alerta">{conflictos} ({c.hallazgos.slice(0, 4).join(", ")}{conflictos > 4 ? "…" : ""})</span>
+            <span className="text-alerta">
+              {conflictos}:{" "}
+              {c.hallazgos.slice(0, 4).map((h, i) => (
+                <span key={h}>
+                  {i > 0 && ", "}
+                  <Link href={`/app?h=${h}`} className="underline underline-offset-2 hover:text-tinta">{h}</Link>
+                </span>
+              ))}
+              {conflictos > 4 ? "…" : ""}
+            </span>
           )}
         </Dato>
         <Dato titulo="Se avisó a">

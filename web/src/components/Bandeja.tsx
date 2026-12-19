@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Contadores, type Filtro } from "@/components/bandeja/Contadores";
@@ -10,6 +11,12 @@ import { aprobarHallazgo, descartarHallazgo, listarHallazgos, type Hallazgo } fr
 import { agrupar, elementosDe, nombreEspecialidad, type Grupo } from "@/lib/hallazgos";
 
 const DURACION_AVISO_MS = 4000;
+
+// La pestaña donde vive un grupo, para abrirlo directo desde un enlace (?h=H-1145).
+function filtroDe(grupo: Grupo): Filtro {
+  if (grupo.pendientes.length === 0) return "resueltos";
+  return grupo.severidad === "alta" ? "urgentes" : "revisar";
+}
 
 function filtrar(grupos: Grupo[], filtro: Filtro): Grupo[] {
   if (filtro === "resueltos") return grupos.filter((g) => g.pendientes.length === 0);
@@ -28,15 +35,24 @@ export function Bandeja() {
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const visorRef = useRef<HTMLElement>(null);
+  const pedido = useSearchParams().get("h");
 
   useEffect(() => {
     let vigente = true;
     listarHallazgos()
-      .then((lista) => vigente && setHallazgos(lista))
+      .then((lista) => {
+        if (!vigente) return;
+        setHallazgos(lista);
+        const grupo = pedido ? agrupar(lista).find((g) => g.hallazgos.some((h) => h.id === pedido)) : undefined;
+        if (grupo) {
+          setFiltro(filtroDe(grupo));
+          setElegida(grupo.clave);
+        }
+      })
       .catch((e: Error) => vigente && setError(`No se pudieron cargar los hallazgos: ${e.message}. Recarga la página en un momento.`))
       .finally(() => vigente && setCargando(false));
     return () => { vigente = false; };
-  }, []);
+  }, [pedido]);
 
   useEffect(() => {
     if (!aviso) return;

@@ -17,6 +17,8 @@ export interface Hallazgo {
   evidencia?: Record<string, number | string | undefined>;
   consulta?: string;
   requiere_revision?: boolean;
+  // El cambio que lo generó (C-004), si nació de un cambio por WhatsApp o web
+  origen_cambio?: string;
   alternativas?: Alternativa[];
 }
 

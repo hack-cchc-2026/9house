@@ -27,6 +27,11 @@ export function TarjetaDecision({ grupo, ocupado, alAprobar, alDescartar, alVerE
       <p className="text-base text-tenue">
         {nombrePiso(grupo.piso)}{especialidades.length > 1 && `, entre ${especialidades.map(nombreEspecialidad).join(" y ")}`}
       </p>
+      {grupo.origenCambio && (
+        <p className="mt-2 inline-block rounded-md bg-alerta/10 px-2 py-1 text-base font-medium text-alerta">
+          Nuevo, por el cambio {grupo.origenCambio}
+        </p>
+      )}
       <h2 id="titulo-decision" className="mt-2 text-2xl leading-tight font-semibold text-balance sm:text-4xl">
         {titulo(grupo)}
       </h2>
