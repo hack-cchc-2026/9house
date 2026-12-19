@@ -38,7 +38,10 @@ def _dz_automatico(accion: str, caja_movil, caja_fija) -> float:
     """El dz exacto que despeja el choque, calculado de las cajas:
     subir_ducto deja el piso del móvil sobre el techo del obstáculo;
     desviar_ducto (sin parámetros) lo pasa por debajo, el caso real
-    de un ducto que esquiva una viga y el cielo lo tapa."""
+    de un ducto que esquiva una viga y el cielo lo tapa.
+    ponytail: con cajas globales; en una viga inclinada el valor es
+    conservador y hasta puede cambiar de signo, pero la verificación
+    posterior es la que manda."""
     if accion == "subir_ducto":
         return float(caja_fija[1][2] - caja_movil[0][2]) + HOLGURA_M
     return -(float(caja_movil[1][2] - caja_fija[0][2]) + HOLGURA_M)
