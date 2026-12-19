@@ -8,7 +8,7 @@ export default function Home() {
       <p className="max-w-xl text-lg text-tenue">
         El coordinador de proyecto que no duerme: escucha cada cambio, lo compara con el modelo y avisa solo a quien le afecta.
       </p>
-      <Link href="/app" className="w-fit rounded-md bg-principal px-4 py-2 font-medium text-white hover:bg-principal/90">
+      <Link href="/app" className="w-fit rounded-md bg-principal px-4 py-2 font-medium text-white hover:bg-principal-oscuro">
         Abrir la demo
       </Link>
     </main>

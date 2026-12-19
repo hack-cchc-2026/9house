@@ -14,6 +14,7 @@ export interface Hallazgo {
   estado: Estado;
   motivo?: string;
   observacion?: string;
+  evidencia?: Record<string, number | string | undefined>;
   consulta?: string;
 }
 

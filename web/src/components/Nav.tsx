@@ -15,11 +15,11 @@ export function Nav() {
         <ul className="hidden gap-5 text-sm text-tenue md:flex">
           {ENLACES.map((e) => (
             <li key={e.href}>
-              <Link href={e.href} className="hover:text-texto">{e.texto}</Link>
+              <Link href={e.href} className="hover:text-tinta">{e.texto}</Link>
             </li>
           ))}
         </ul>
-        <Link href="/app" className="ml-auto rounded-md bg-principal px-3 py-1.5 text-sm font-medium text-white hover:bg-principal/90">
+        <Link href="/app" className="ml-auto rounded-md bg-principal px-3 py-1.5 text-sm font-medium text-white hover:bg-principal-oscuro">
           Abrir la demo
         </Link>
       </nav>

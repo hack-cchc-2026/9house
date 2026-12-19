@@ -1,18 +1,20 @@
 /* Tailwind solo escanea src/: los .glb de public/ (47 MB) agotaban la memoria del build. */
 @import "tailwindcss" source("../");
 
-/* Fondo calmo, un color principal y un solo acento (alerta), usado solo para conflictos. */
+/* Gris hormigón de fondo, azul de plano como principal y naranja de seguridad
+   reservado para conflictos y urgencias. */
 @theme {
-  --color-fondo: #f7f7f5;
-  --color-texto: #1c1f24;
-  --color-tenue: #5f6670;
-  --color-borde: #e4e4e0;
-  --color-principal: #2f5d8a;
-  --color-alerta: #d9480f;
+  --color-fondo: #e9edec;
+  --color-tinta: #16212b;
+  --color-tenue: #56626d;
+  --color-borde: #cfd6d5;
+  --color-principal: #1f4e79;
+  --color-principal-oscuro: #163a5b;
+  --color-alerta: #e0560b;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background: var(--color-fondo);
-  color: var(--color-texto);
+  color: var(--color-tinta);
 }

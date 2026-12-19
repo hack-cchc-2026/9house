@@ -1,124 +1,137 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Contadores, type Filtro } from "@/components/bandeja/Contadores";
+import { FilaGrupo } from "@/components/bandeja/FilaGrupo";
+import { TarjetaDecision } from "@/components/bandeja/TarjetaDecision";
+import { Visor } from "@/components/Visor";
 import { aprobarHallazgo, descartarHallazgo, listarHallazgos, type Hallazgo } from "@/lib/api";
+import { agrupar, elementosDe, nombreEspecialidad, type Grupo } from "@/lib/hallazgos";
 
-const ETIQUETA_TIPO: Record<string, string> = {
-  viga_ducto: "Viga contra ducto",
-  losa_sin_pasada: "Losa sin pasada",
-  cielo_bajo_altura: "Cielo bajo la altura mínima",
-  muro_sobre_pilar: "Muro sobre pilar",
-  vano_distinto: "Vano distinto",
-  holgura_mantencion: "Holgura de mantención",
-};
+const DURACION_AVISO_MS = 4000;
 
-const ESTILO_SEVERIDAD: Record<Hallazgo["severidad"], string> = {
-  alta: "bg-alerta/10 text-alerta ring-alerta/30",
-  media: "bg-principal/10 text-principal ring-principal/30",
-  baja: "bg-borde text-tenue ring-borde",
-};
+function filtrar(grupos: Grupo[], filtro: Filtro): Grupo[] {
+  if (filtro === "resueltos") return grupos.filter((g) => g.pendientes.length === 0);
+  const pendientes = grupos.filter((g) => g.pendientes.length > 0);
+  return filtro === "urgentes"
+    ? pendientes.filter((g) => g.severidad === "alta")
+    : pendientes.filter((g) => g.severidad !== "alta");
+}
 
 export function Bandeja() {
   const [hallazgos, setHallazgos] = useState<Hallazgo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState<Filtro>("urgentes");
+  const [elegida, setElegida] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const visorRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let vigente = true;
     listarHallazgos()
       .then((lista) => vigente && setHallazgos(lista))
-      .catch((e: Error) =>
-        vigente && setError(`No pudimos cargar los hallazgos (${e.message}). ¿Está corriendo la API?`))
+      .catch((e: Error) => vigente && setError(`No se pudieron cargar los hallazgos: ${e.message}. Recarga la página en un momento.`))
       .finally(() => vigente && setCargando(false));
-    return () => {
-      vigente = false;
-    };
+    return () => { vigente = false; };
   }, []);
 
-  const reemplazar = (nuevo: Hallazgo) =>
-    setHallazgos((lista) => lista.map((h) => (h.id === nuevo.id ? nuevo : h)));
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), DURACION_AVISO_MS);
+    return () => clearTimeout(t);
+  }, [aviso]);
 
-  if (cargando) return <p className="p-4 text-sm text-tenue">Cargando hallazgos…</p>;
-  if (error) return <p role="alert" className="m-4 rounded-md bg-alerta/10 p-3 text-sm text-alerta">{error}</p>;
+  const grupos = useMemo(() => agrupar(hallazgos), [hallazgos]);
+  const conteos = useMemo(() => ({
+    urgentes: filtrar(grupos, "urgentes").length,
+    revisar: filtrar(grupos, "revisar").length,
+    resueltos: filtrar(grupos, "resueltos").length,
+  }), [grupos]);
+  const visibles = useMemo(() => filtrar(grupos, filtro), [grupos, filtro]);
+  const actual = visibles.find((g) => g.clave === elegida) ?? (filtro === "resueltos" ? undefined : visibles[0]);
+  const resto = visibles.filter((g) => g !== actual);
+  const principales = resto.filter((g) => g.severidad !== "baja");
+  const bajos = resto.filter((g) => g.severidad === "baja");
 
-  return (
-    <ul className="divide-y divide-borde">
-      {hallazgos.map((h) => (
-        <FilaHallazgo key={h.id} hallazgo={h} alCambiar={reemplazar} />
-      ))}
-    </ul>
-  );
-}
-
-function FilaHallazgo({ hallazgo: h, alCambiar }: { hallazgo: Hallazgo; alCambiar: (h: Hallazgo) => void }) {
-  const [descartando, setDescartando] = useState(false);
-  const [motivo, setMotivo] = useState("");
-  const [ocupado, setOcupado] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const pendiente = h.estado === "propuesto";
-
-  const ejecutar = async (accion: () => Promise<Hallazgo>) => {
+  const resolver = async (grupo: Grupo, accion: (id: string) => Promise<Hallazgo>, texto: string) => {
     setOcupado(true);
-    setError(null);
     try {
-      alCambiar(await accion());
-      setDescartando(false);
-      setMotivo("");
+      const nuevos = await Promise.all(grupo.pendientes.map((h) => accion(h.id)));
+      const porId = new Map(nuevos.map((h) => [h.id, h]));
+      setHallazgos((lista) => lista.map((h) => porId.get(h.id) ?? h));
+      setElegida(null);
+      setAviso(texto);
     } catch (e) {
-      setError((e as Error).message);
+      setAviso(`No se guardó: ${(e as Error).message}. Inténtalo de nuevo.`);
     } finally {
       setOcupado(false);
     }
   };
 
+  const elegirFiltro = (f: Filtro) => { setFiltro(f); setElegida(null); };
+
+  if (cargando) return <p className="p-6 text-lg text-tenue">Cargando hallazgos…</p>;
+  if (error) return <p role="alert" className="m-4 rounded-xl bg-alerta/10 p-4 text-lg text-alerta">{error}</p>;
+
   return (
-    <li className="space-y-2 p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs text-tenue">{h.id}</span>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${ESTILO_SEVERIDAD[h.severidad]}`}>
-          {h.severidad}
-        </span>
-        <span className="ml-auto rounded-full bg-borde px-2 py-0.5 text-xs text-tenue">{h.estado}</span>
+    <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="space-y-6">
+        <Contadores conteos={conteos} activo={filtro} alElegir={elegirFiltro} />
+
+        {actual ? (
+          <TarjetaDecision key={actual.clave} grupo={actual} ocupado={ocupado}
+            alAprobar={() => resolver(actual, aprobarHallazgo, `Aprobado. ${nombreEspecialidad(actual.responsable)} recibirá la consulta.`)}
+            alDescartar={(motivo) => resolver(actual, (id) => descartarHallazgo(id, motivo), "Descartado. Quedó anotado el motivo.")}
+            alVerEn3D={() => visorRef.current?.scrollIntoView({ behavior: "smooth" })} />
+        ) : (
+          <Vacio filtro={filtro} />
+        )}
+
+        {principales.length > 0 && (
+          <section aria-labelledby="titulo-siguientes">
+            <h2 id="titulo-siguientes" className="mb-2 text-lg font-semibold">
+              {filtro === "resueltos" ? "Resueltos" : "Después"}
+            </h2>
+            <ul className="space-y-1">
+              {principales.map((g) => (
+                <FilaGrupo key={g.clave} grupo={g} elegido={false} alElegir={() => setElegida(g.clave)} />
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {bajos.length > 0 && (
+          <details className="rounded-xl bg-white/60 p-3">
+            <summary className="cursor-pointer text-lg font-medium">Baja prioridad ({bajos.length})</summary>
+            <ul className="mt-2 space-y-1">
+              {bajos.map((g) => (
+                <FilaGrupo key={g.clave} grupo={g} elegido={false} alElegir={() => setElegida(g.clave)} />
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
-      <p className="font-medium">{ETIQUETA_TIPO[h.tipo] ?? h.tipo}{h.piso ? ` · ${h.piso}` : ""}</p>
-      {h.observacion && <p className="text-sm text-tenue">{h.observacion}</p>}
-      <p className="text-xs text-tenue">Responsable: <span className="text-texto">{h.responsable ?? "sin asignar"}</span></p>
-      {h.motivo && <p className="text-xs text-tenue">Motivo del descarte: {h.motivo}</p>}
 
-      {pendiente && !descartando && (
-        <div className="flex gap-2 pt-1">
-          <button disabled={ocupado} onClick={() => ejecutar(() => aprobarHallazgo(h.id))}
-            className="rounded-md bg-principal px-3 py-1.5 text-sm font-medium text-white hover:bg-principal/90 disabled:opacity-50">
-            Aprobar
-          </button>
-          <button disabled={ocupado} onClick={() => setDescartando(true)}
-            className="rounded-md border border-borde px-3 py-1.5 text-sm hover:bg-borde/50 disabled:opacity-50">
-            Descartar
-          </button>
-        </div>
-      )}
+      <section ref={visorRef} aria-label="Visor 3D" className="lg:sticky lg:top-20 lg:h-[calc(100vh-7rem)]">
+        <Visor elementos={actual ? elementosDe(actual) : []} />
+      </section>
 
-      {pendiente && descartando && (
-        <form className="flex flex-col gap-2 pt-1 sm:flex-row"
-          onSubmit={(e) => { e.preventDefault(); ejecutar(() => descartarHallazgo(h.id, motivo)); }}>
-          <label className="sr-only" htmlFor={`motivo-${h.id}`}>Motivo del descarte</label>
-          <input id={`motivo-${h.id}`} autoFocus required value={motivo} onChange={(e) => setMotivo(e.target.value)}
-            placeholder="¿Por qué se descarta?"
-            className="flex-1 rounded-md border border-borde bg-white px-3 py-1.5 text-sm" />
-          <div className="flex gap-2">
-            <button type="submit" disabled={ocupado || !motivo.trim()}
-              className="rounded-md bg-texto px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
-              Confirmar descarte
-            </button>
-            <button type="button" onClick={() => setDescartando(false)}
-              className="rounded-md border border-borde px-3 py-1.5 text-sm">
-              Cancelar
-            </button>
-          </div>
-        </form>
-      )}
-      {error && <p role="alert" className="text-sm text-alerta">{error}</p>}
-    </li>
+      <p role="status" aria-live="polite"
+        className={`fixed inset-x-4 bottom-4 mx-auto max-w-md rounded-xl bg-tinta px-5 py-4 text-lg text-white shadow-lg transition-opacity motion-reduce:transition-none ${aviso ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+        {aviso}
+      </p>
+    </div>
   );
+}
+
+function Vacio({ filtro }: { filtro: Filtro }) {
+  const texto: Record<Filtro, string> = {
+    urgentes: "No queda nada urgente. Revisa la pestaña Por revisar.",
+    revisar: "No queda nada por revisar.",
+    resueltos: "Todavía no hay hallazgos resueltos. Aprueba o descarta uno en Urgentes.",
+  };
+  return <p className="rounded-2xl bg-white p-8 text-xl">{texto[filtro]}</p>;
 }
