@@ -7,3 +7,4 @@ requests>=2.31
 ifcopenshell>=0.8
 ifcclash>=0.8
 anthropic>=0.40
+supabase>=2.10

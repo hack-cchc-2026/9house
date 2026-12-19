@@ -1,0 +1,47 @@
+"""Pruebas mínimas de la API (modo memoria, sin Supabase)."""
+import os
+
+import pytest
+from fastapi.testclient import TestClient
+
+os.environ.pop("SUPABASE_URL", None)
+os.environ.pop("SUPABASE_SERVICE_KEY", None)
+
+from backend.app import app  # noqa: E402
+
+ORDEN_SEVERIDAD = {"alta": 0, "media": 1, "baja": 2}
+
+
+@pytest.fixture()
+def cliente():
+    return TestClient(app)
+
+
+def test_health_responde(cliente):
+    r = cliente.get("/health")
+    assert r.status_code == 200
+    assert r.json()["ok"] is True
+
+
+def test_hallazgos_ordenados_por_severidad(cliente):
+    hallazgos = cliente.get("/hallazgos").json()
+    assert len(hallazgos) == 6
+    rangos = [ORDEN_SEVERIDAD[h["severidad"]] for h in hallazgos]
+    assert rangos == sorted(rangos)
+
+
+def test_descartar_sin_motivo_da_422(cliente):
+    hid = cliente.get("/hallazgos").json()[0]["id"]
+    assert cliente.post(f"/hallazgos/{hid}/descartar", json={}).status_code == 422
+    assert cliente.post(f"/hallazgos/{hid}/descartar", json={"motivo": "   "}).status_code == 422
+
+
+def test_aprobar_cambia_estado(cliente):
+    hid = cliente.get("/hallazgos").json()[0]["id"]
+    r = cliente.post(f"/hallazgos/{hid}/aprobar")
+    assert r.status_code == 200
+    assert r.json()["estado"] == "aprobado"
+
+
+def test_hallazgo_inexistente_da_404(cliente):
+    assert cliente.post("/hallazgos/H-999/aprobar").status_code == 404
