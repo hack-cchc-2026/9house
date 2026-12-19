@@ -4,6 +4,7 @@ Una línea de contexto, la decisión y por qué. Lo más nuevo arriba.
 
 | Fecha y hora | Decisión | Por qué |
 | --- | --- | --- |
+| Sáb 19, 02:30 | La web llama a su propia ruta `/api/*` (route handler de Next), que reenvía a la API agregando `X-Api-Key` desde el servidor, con lista blanca de rutas | La llave nunca llega al navegador (con `NEXT_PUBLIC_` cualquiera la ve con F12) y la API puede cerrarse a llamadas directas. No reemplaza un login: la web sigue abierta a quien tenga la URL, suficiente para la demo |
 | Sáb 19, 02:10 | `.glb` por especialidad con trimesh (nodo = GlobalId), servidos estáticos desde `web/public/modelos/` | El wheel de pip no trae IfcConvert ni serializador glTF; 47 MB totales caben en el repo y en Vercel, sin bucket ni URLs firmadas en la ruta crítica. El visor resalta buscando el nodo por GlobalId |
 | Sáb 19, 02:00 | Llave compartida opcional (`API_KEY` + header `X-Api-Key`) en aprobar/descartar y `/eventos` | La API desplegada es pública: sin esto cualquiera aprueba hallazgos. Sin la variable queda abierta (desarrollo y pruebas); JWT por rol cuando haya más de un coordinador |
 | Sáb 19, 01:40 | `RepoMemoria` y `make sembrar` cargan `data/hallazgos.json` (motor) si existe, si no los ejemplos | La detección real llega igual a la web con o sin Supabase; una sola fuente para memoria y siembra |

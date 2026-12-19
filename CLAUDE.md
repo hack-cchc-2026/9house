@@ -176,7 +176,7 @@ Endpoints (FastAPI, todos en JSON):
 - **WhatsApp:** construir desde cero. Opción rápida para la demo: **sandbox de WhatsApp de Twilio**, donde cualquier número se une enviando un código; el QR abre `wa.me` con ese código y el rol ya escritos (verificar condiciones vigentes del sandbox antes de depender de él). La API oficial de Meta en modo prueba limita los destinatarios, así que no sirve para jueces desconocidos. Siempre debe existir el **modo de respaldo** que muestra los mensajes en pantalla.
 - **Demo:** la detección inicial se precalcula; en vivo solo corre el cambio por audio y la verificación.
 
-Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TRANSCRIPCION_API_KEY`, `API_BASE_URL`, `CORS_ORIGINS`. La web usa `NEXT_PUBLIC_API_BASE_URL` en `web/.env.local`.
+Variables de entorno (en `.env`, nunca en el repo): `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TRANSCRIPCION_API_KEY`, `API_BASE_URL`, `CORS_ORIGINS`. La web usa `API_URL` y `API_KEY` (solo servidor) en `web/.env.local`.
 
 ## 9. Cómo trabajar en este repo
 
