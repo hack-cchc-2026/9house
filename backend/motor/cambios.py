@@ -89,7 +89,102 @@ def _cambiar_cota(modelo, elemento, cota_m: float) -> None:
     punto.Coordinates = (x, y, z + dz)
 
 
+def _desplazar(modelo, elemento, dx_m: float, dy_m: float, dz_m: float) -> None:
+    """Mueve el elemento (m, relativos al mundo). Base de las alternativas."""
+    escala = ifcopenshell.util.unit.calculate_unit_scale(modelo)
+    # ponytail: asume placement padre sin rotación, como _cambiar_cota.
+    elemento.ObjectPlacement.RelativePlacement = ifcopenshell.util.element.copy_deep(
+        modelo, elemento.ObjectPlacement.RelativePlacement)
+    punto = elemento.ObjectPlacement.RelativePlacement.Location
+    x, y, z = punto.Coordinates
+    punto.Coordinates = (x + dx_m / escala, y + dy_m / escala, z + dz_m / escala)
+
+
 APLICADORES = {"altura_m": _cambiar_altura, "cota_m": _cambiar_cota}
+
+
+# Cache de los IFC ORIGINALES (nunca de copias de trabajo, que mutan).
+# ponytail: ~1 GB de RAM con los tres modelos; para la demo en un server
+# local sobra, y la segunda verificación baja de ~30 s a segundos.
+_ABIERTOS: dict[str, ifcopenshell.file] = {}
+
+
+def abrir(ruta: Path) -> ifcopenshell.file:
+    clave = str(ruta)
+    if clave not in _ABIERTOS:
+        _ABIERTOS[clave] = ifcopenshell.open(clave)
+    return _ABIERTOS[clave]
+
+
+def localizar(gid: str, rutas: dict[str, Path]):
+    """(especialidad, modelo abierto, elemento) del GlobalId, o LookupError."""
+    for esp in sorted(rutas, key=lambda e: e != "estructura"):
+        m = abrir(rutas[esp])
+        try:
+            return esp, m, m.by_guid(gid)
+        except RuntimeError:
+            continue
+    raise LookupError(f"No existe el elemento {gid} en los modelos")
+
+
+def copia_de_trabajo(ruta_original: Path, nombre: str) -> Path:
+    """Copia del IFC en data/revisiones/ (carpeta propia de la app, gitignoreada;
+    nunca el /tmp compartido del sistema, donde un nombre predecible permite
+    symlinks de otros usuarios). El nombre lo pone el código, jamás el cliente.
+    ponytail: un archivo vivo por nombre; si hace falta historial, se versiona aquí."""
+    carpeta = RAIZ / "data" / "revisiones"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    copia = carpeta / f"{nombre}.ifc"
+    shutil.copy(ruta_original, copia)
+    return copia
+
+
+def candidatos_cerca(modelo, clases: list[str], lo, hi, margen: float = MARGEN_M,
+                     excluir: set[str] = frozenset()) -> list:
+    """Elementos de esas clases cuyo origen cae en la caja [lo, hi] ampliada."""
+    escala = ifcopenshell.util.unit.calculate_unit_scale(modelo)
+    cerca = []
+    for clase in clases:
+        for e in modelo.by_type(clase):
+            if e.GlobalId in excluir:
+                continue
+            origen = ifcopenshell.util.placement.get_local_placement(e.ObjectPlacement)[:3, 3]
+            origen_m = origen * escala
+            if np.all(origen_m > lo - margen) and np.all(origen_m < hi + margen):
+                cerca.append(e)
+    return cerca
+
+
+def choques_entre(modelo_a, elemento, grupos: list[tuple]) -> list[dict]:
+    """Choques del elemento contra los grupos [(modelo, candidatos)...].
+    Devuelve [{"gid": otro, "penetracion_m": x, "posicion": [x,y,z]}...]."""
+    candidatos = [e for _, elems in grupos for e in elems]
+    if not candidatos:
+        return []
+    ajustes = ifcopenshell.geom.settings()
+    arbol = ifcopenshell.geom.tree(backend="opencascade.trianglebvh")
+    for m, incluir in ((modelo_a, [elemento]), *grupos):
+        if not incluir:
+            continue
+        it = ifcopenshell.geom.iterator(ajustes, m, multiprocessing.cpu_count(), include=incluir)
+        if it.initialize():
+            while True:
+                arbol.add_element(it.get())
+                if not it.next():
+                    break
+    choques, vistos = [], set()
+    for res in arbol.clash_intersection_many([elemento], candidatos,
+                                             tolerance=TOLERANCIA_M, check_all=True):
+        gid_a, gid_b = res.a.get_argument(0), res.b.get_argument(0)
+        if gid_a != elemento.GlobalId:
+            gid_a, gid_b = gid_b, gid_a
+        if gid_b in vistos:
+            continue
+        vistos.add(gid_b)
+        choques.append({"gid": gid_b, "penetracion_m": round(abs(res.distance), 3),
+                        "posicion": [round(float(v), 2) for v in res.p1]})
+    choques.sort(key=lambda c: -c["penetracion_m"])
+    return choques
 
 
 def alto_seccion(modelo, elemento) -> float | None:
@@ -127,31 +222,9 @@ def aplicar(cambio: dict, carpeta: Path | None = None) -> tuple[list[dict], str]
     if propiedad not in APLICADORES:
         raise ValueError(f"Propiedad {propiedad!r} fuera del catálogo {sorted(APLICADORES)}")
     rutas = rutas_modelos(carpeta)
+    esp_cambio, _, _ = localizar(cambio["elementos"][0], rutas)
 
-    # ¿En qué especialidad vive el elemento? (estructura primero: el caso típico)
-    elemento = esp_cambio = modelo = None
-    for esp in sorted(rutas, key=lambda e: e != "estructura"):
-        ruta = rutas[esp]
-        m = ifcopenshell.open(str(ruta))
-        try:
-            elemento = m.by_guid(cambio["elementos"][0])
-            esp_cambio, modelo = esp, m
-            break
-        except RuntimeError:
-            continue
-    if elemento is None:
-        raise LookupError(f"No existe el elemento {cambio['elementos'][0]} en los modelos")
-
-    # Copia de la revisión: UN archivo fijo por especialidad en una carpeta
-    # propia de la app (gitignoreada), no en el /tmp compartido del sistema
-    # (nombre predecible = symlink de otro usuario). El nombre lo pone el
-    # sistema: el texto del cliente, como "revision", jamás toca la ruta.
-    # ponytail: una revisión viva a la vez; si fase 6 necesita historial,
-    # se versiona aquí.
-    carpeta_rev = RAIZ / "data" / "revisiones"
-    carpeta_rev.mkdir(parents=True, exist_ok=True)
-    copia = carpeta_rev / f"{esp_cambio}.ifc"
-    shutil.copy(rutas[esp_cambio], copia)
+    copia = copia_de_trabajo(rutas[esp_cambio], esp_cambio)
     modelo = ifcopenshell.open(str(copia))
     elemento = modelo.by_guid(cambio["elementos"][0])
     APLICADORES[propiedad](modelo, elemento, float(cambio["valor"]))
@@ -159,49 +232,21 @@ def aplicar(cambio: dict, carpeta: Path | None = None) -> tuple[list[dict], str]
 
     # Re-detección acotada: solo clima cerca de la caja del elemento cambiado
     lo, hi = _caja_elemento(modelo, elemento)
-    clima = ifcopenshell.open(str(rutas["clima"]))
-    escala_clima = ifcopenshell.util.unit.calculate_unit_scale(clima)
-    candidatos = []
-    for clase in DUCTOS:
-        for d in clima.by_type(clase):
-            origen = ifcopenshell.util.placement.get_local_placement(d.ObjectPlacement)[:3, 3]
-            origen_m = origen * escala_clima
-            if np.all(origen_m > lo - MARGEN_M) and np.all(origen_m < hi + MARGEN_M):
-                candidatos.append(d)
-    if not candidatos:
-        return [], str(copia)
-
-    ajustes = ifcopenshell.geom.settings()
-    arbol = ifcopenshell.geom.tree(backend="opencascade.trianglebvh")
-    for m, incluir in ((modelo, [elemento]), (clima, candidatos)):
-        it = ifcopenshell.geom.iterator(ajustes, m, multiprocessing.cpu_count(), include=incluir)
-        if it.initialize():
-            while True:
-                arbol.add_element(it.get())
-                if not it.next():
-                    break
+    clima = abrir(rutas["clima"])
+    cerca = candidatos_cerca(clima, DUCTOS, lo, hi)
+    choques = choques_entre(modelo, elemento, [(clima, cerca)])
 
     pisos = tabla_pisos({"estructura": modelo, "clima": clima})
     tipo = "losa_sin_pasada" if elemento.is_a("IfcSlab") else "viga_ducto"
     responsable = "estructura" if tipo == "losa_sin_pasada" else "clima"
-    nuevos, vistos = [], set()
-    for res in arbol.clash_intersection_many([elemento], candidatos,
-                                             tolerance=TOLERANCIA_M, check_all=True):
-        gid_a, gid_b = res.a.get_argument(0), res.b.get_argument(0)
-        if gid_a != elemento.GlobalId:
-            gid_a, gid_b = gid_b, gid_a
-        if gid_b in vistos:
-            continue
-        vistos.add(gid_b)
-        nuevos.append({
-            "tipo": tipo, "severidad": "alta",
-            "elementos": [gid_a, gid_b],
-            "especialidades": ["estructura", "clima"],
-            "piso": piso_de(res.p1[2], pisos),
-            "posicion": [round(float(v), 2) for v in res.p1],
-            "evidencia": {"penetracion_m": round(abs(res.distance), 3)},
-            "responsable": responsable, "estado": "propuesto",
-            "origen_cambio": cambio.get("id", ""),
-        })
-    nuevos.sort(key=lambda h: -h["evidencia"]["penetracion_m"])
+    nuevos = [{
+        "tipo": tipo, "severidad": "alta",
+        "elementos": [elemento.GlobalId, c["gid"]],
+        "especialidades": ["estructura", "clima"],
+        "piso": piso_de(c["posicion"][2], pisos),
+        "posicion": c["posicion"],
+        "evidencia": {"penetracion_m": c["penetracion_m"]},
+        "responsable": responsable, "estado": "propuesto",
+        "origen_cambio": cambio.get("id", ""),
+    } for c in choques]
     return nuevos, str(copia)
