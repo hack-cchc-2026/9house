@@ -18,4 +18,13 @@ Clima no se toca: los seis errores están en arquitectura o estructura.
 | 5 | vano_distinto | N3 | `2VX4BjpeH0owRIy70oVg0O` (ventana) | Ancho de 1,61 a 1,86 m | Arquitectura 1,86 m contra estructura 1,40 m (el proyecto usa 0,21 m de diferencia). Es el primero de su tipo |
 | 6 | holgura_mantencion | N4 | `1YfgGcuGj0Au6KRNLwwSen` (viga) | Se bajó hasta quedar a ~5 cm del ducto más cercano | 4 ductos con menos de 10 cm libres; el más cercano, a 2,9 cm |
 
-Revisión B (cambio en vivo, fase 5): viga del eje C, nivel 3, altura 0,70 m. Pendiente.
+## Revisión B: el cambio en vivo (fase 5)
+
+El calculista manda: "La viga del eje 3 entre D y E del tercer piso la subimos a 70 centímetros de alto".
+
+- Viga `1LyXKJ$ujBbetSpJ2OYIQW`: eje 3, tramo D-E, piso N3, hoy de 33 cm de alto.
+- Hoy no choca: solo tiene avisos de holgura (los ductos de clima pasan justo debajo).
+- Con 70 cm, `POST /cambios` detecta 4 choques nuevos con clima (31 a 39 cm de cruce, uno de 4,6 cm) en unos 15 s.
+- El cambio listo para enviar está en `data/cambio_demo.json` (valida contra `contrato/cambio.schema.json`).
+
+El edificio no tiene vigas sobre ejes de letra: corren por los ejes 1 a 4 entre letras. Por eso el relato usa "eje 3 entre D y E" y no "eje C". El índice de todas las vigas por eje, tramo y piso está en `data/vigas_por_eje.json` (`python scripts/indexar_ejes.py`): es lo que usa el agente intérprete para pasar de palabras a un GlobalId.

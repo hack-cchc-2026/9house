@@ -1,0 +1,12 @@
+{
+ "id": "C-001",
+ "origen": "whatsapp_audio",
+ "autor": "estructura",
+ "texto": "La viga del eje 3 entre D y E del tercer piso la subimos a 70 centímetros de alto",
+ "elementos": ["1LyXKJ$ujBbetSpJ2OYIQW"],
+ "propiedad": "altura_m",
+ "valor": 0.7,
+ "revision": "estructura-B",
+ "ambiguo": false,
+ "hallazgos_generados": []
+}
