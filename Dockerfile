@@ -10,8 +10,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/ backend/
 COPY contrato/ contrato/
-COPY data/precios_ejemplo.csv data/precios_ejemplo.csv
-COPY data/hallazgos.json data/hallazgos.json
+COPY data/precios_ejemplo.csv data/*.json data/
 COPY scripts/arranque_servidor.sh scripts/arranque_servidor.sh
 RUN chmod +x scripts/arranque_servidor.sh
 
