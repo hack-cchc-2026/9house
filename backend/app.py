@@ -94,6 +94,11 @@ def eventos(limite: int = 50):
 _ESQUEMA_CAMBIO = None
 
 
+def exigir_ifc() -> None:
+    if not (DATOS / "ifc").exists() or not any((DATOS / "ifc").rglob("*.ifc")):
+        raise HTTPException(503, "Este despliegue no tiene los IFC: la geometría corre en la API con modelos")
+
+
 @app.post("/cambios", dependencies=[Depends(exigir_llave)])
 def recibir_cambio(cambio: dict):
     """Aplica un cambio del contrato en una copia del modelo y devuelve
@@ -111,8 +116,7 @@ def recibir_cambio(cambio: dict):
     if errores:
         raise HTTPException(422, f"El cambio no cumple el contrato: {errores[0]}")
 
-    if not (DATOS / "ifc").exists() or not any((DATOS / "ifc").rglob("*.ifc")):
-        raise HTTPException(503, "Este despliegue no tiene los IFC: el cambio en vivo corre en la API con modelos")
+    exigir_ifc()
 
     from backend.motor import cambios as motor_cambios  # import pesado, solo aquí
     try:
@@ -133,6 +137,49 @@ def recibir_cambio(cambio: dict):
                            "hallazgos_nuevos": len(nuevos), "copia": copia})
     afectados = sorted({h["responsable"] for h in nuevos})
     return {"cambio": cambio, "hallazgos": nuevos, "afectados": afectados}
+
+
+@app.post("/hallazgos/{hid}/verificar", dependencies=[Depends(exigir_llave)])
+def verificar_alternativa(hid: str, alternativa: dict):
+    """El motor aplica la alternativa en una copia y devuelve si resuelve el
+    choque original y los choques nuevos; guarda el resultado en el hallazgo."""
+    hallazgo = repo.obtener_hallazgo(hid)
+    if hallazgo is None:
+        raise HTTPException(404, f"No existe el hallazgo {hid}")
+    if "accion" not in alternativa:
+        raise HTTPException(422, "La alternativa necesita 'accion' (y 'parametros')")
+    exigir_ifc()
+
+    from backend.motor import verificacion  # import pesado, solo aquí
+    try:
+        resultado = verificacion.verificar(hallazgo, alternativa)
+    except (ValueError, LookupError) as e:
+        raise HTTPException(422, str(e))
+
+    # El resultado queda en la alternativa del hallazgo (por id, o por acción)
+    alternativas = list(hallazgo.get("alternativas") or [])
+    clave = alternativa.get("id")
+    # Solo campos del servidor: los parámetros son los que el motor usó de
+    # verdad (dz calculado incluido) y "requiere" lo fija el catálogo (las
+    # acciones verificables son todas de coordinador), no el cliente.
+    verificada = {"accion": resultado["accion"],
+                  "parametros": resultado["parametros"],
+                  "requiere": "coordinador",
+                  "choques_nuevos": resultado["choques_nuevos"],
+                  "resuelve": resultado["resuelve"]}
+    idx = next((i for i, a in enumerate(alternativas)
+                if a.get("id") == clave or (not clave and a.get("accion") == alternativa["accion"])),
+               None)
+    if idx is None:
+        alternativas.append({**verificada, "id": clave or f"A{len(alternativas) + 1}"})
+    else:  # re-verificación: actualiza en el lugar sin renombrar el id
+        alternativas[idx] = {**alternativas[idx], **verificada, "id": alternativas[idx]["id"]}
+    repo.actualizar_hallazgo(hid, {"alternativas": alternativas})
+    repo.registrar_evento("alternativa_verificada", "motor", hid,
+                          {"accion": alternativa["accion"],
+                           "resuelve": resultado["resuelve"],
+                           "choques_nuevos": resultado["choques_nuevos"]})
+    return resultado
 
 
 def _404(hid: str):
