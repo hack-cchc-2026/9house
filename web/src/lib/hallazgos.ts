@@ -119,3 +119,23 @@ export function detalle(g: Grupo): string | null {
 export function elementosDe(g: Grupo): string[] {
   return [...new Set(g.hallazgos.flatMap((h) => h.elementos))];
 }
+
+// El hallazgo sobre el que trabaja el agente dentro de un grupo: el pendiente
+// de mayor magnitud (el cruce más profundo), o el primero si ya está resuelto.
+export function principalDe(g: Grupo): Hallazgo {
+  const lista = g.pendientes.length ? g.pendientes : g.hallazgos;
+  return lista.reduce((mayor, h) => ((magnitud(h) ?? 0) > (magnitud(mayor) ?? 0) ? h : mayor), lista[0]);
+}
+
+const NOMBRE_ACCION: Record<string, string> = {
+  subir_ducto: "Subir el ducto",
+  desviar_ducto: "Pasar el ducto por debajo",
+  bajar_cielo: "Bajar el cielo",
+  pasada_con_refuerzo: "Pasada con refuerzo en la estructura",
+};
+
+export const nombreAccion = (a: string) => NOMBRE_ACCION[a] ?? a;
+
+const PESOS = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
+
+export const enPesos = (clp: number) => PESOS.format(clp);

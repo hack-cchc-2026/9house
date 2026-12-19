@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 
+import { Agente } from "@/components/bandeja/Agente";
 import { Descarte } from "@/components/bandeja/Descarte";
-import { detalle, nombreEspecialidad, nombrePiso, titulo, type Grupo } from "@/lib/hallazgos";
+import type { Hallazgo } from "@/lib/api";
+import { detalle, nombreEspecialidad, nombrePiso, principalDe, titulo, type Grupo } from "@/lib/hallazgos";
 
 // La pieza grande: una sola decisión, en palabras, con dos botones enormes.
-export function TarjetaDecision({ grupo, ocupado, alAprobar, alDescartar, alVerEn3D }: {
+export function TarjetaDecision({ grupo, ocupado, alAprobar, alDescartar, alVerEn3D, alActualizar }: {
   grupo: Grupo;
   ocupado: boolean;
   alAprobar: () => void;
   alDescartar: (motivo: string) => void;
   alVerEn3D: () => void;
+  alActualizar: (h: Hallazgo) => void;
 }) {
   const [descartando, setDescartando] = useState(false);
   const urgente = grupo.severidad === "alta";
@@ -31,6 +34,8 @@ export function TarjetaDecision({ grupo, ocupado, alAprobar, alDescartar, alVerE
       <p className="mt-4 text-lg">
         Le toca a <strong className="font-semibold">{nombreEspecialidad(grupo.responsable)}</strong>
       </p>
+
+      <Agente hallazgo={principalDe(grupo)} deVarios={grupo.hallazgos.length > 1} alActualizar={alActualizar} />
 
       <div className="mt-6">
         {descartando ? (

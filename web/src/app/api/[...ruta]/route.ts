@@ -7,9 +7,18 @@ const API_URL = (process.env.API_URL ?? "http://localhost:8000").replace(/\/$/, 
 const API_KEY = process.env.API_KEY ?? "";
 
 const PERMITIDAS: Record<string, RegExp[]> = {
-  GET: [/^health$/, /^proyecto$/, /^hallazgos$/, /^eventos$/],
-  POST: [/^hallazgos\/H-\d{3,}\/(aprobar|descartar)$/],
+  GET: [
+    /^health$/, /^proyecto$/, /^hallazgos$/, /^eventos$/, /^precios$/,
+    /^mensajes$/, /^whatsapp\/roles$/, /^informe\.pdf$/, /^hallazgos\.bcf$/,
+  ],
+  POST: [
+    /^hallazgos\/H-\d{3,}\/(aprobar|descartar|redactar|alternativas|verificar)$/,
+    /^hallazgos\/redactar$/,
+  ],
 };
+
+// Redactar y verificar esperan al modelo y al motor: más que el límite por defecto.
+export const maxDuration = 60;
 
 async function reenviar(req: NextRequest, ctx: RouteContext<"/api/[...ruta]">) {
   const { ruta } = await ctx.params;
@@ -38,10 +47,11 @@ async function reenviar(req: NextRequest, ctx: RouteContext<"/api/[...ruta]">) {
       body: req.method === "POST" ? await req.text() : undefined,
       cache: "no-store",
     });
-    return new Response(await r.text(), {
-      status: r.status,
-      headers: { "Content-Type": r.headers.get("Content-Type") ?? "application/json" },
-    });
+    // En binario: el informe PDF y el BCF se corrompen si pasan como texto.
+    const salida = new Headers({ "Content-Type": r.headers.get("Content-Type") ?? "application/json" });
+    const descarga = r.headers.get("Content-Disposition");
+    if (descarga) salida.set("Content-Disposition", descarga);
+    return new Response(await r.arrayBuffer(), { status: r.status, headers: salida });
   } catch (e) {
     console.error("Proxy a la API falló", destino, e);
     return Response.json({ detail: "La API no responde" }, { status: 502 });
