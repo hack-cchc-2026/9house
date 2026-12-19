@@ -5,6 +5,8 @@
    reservado para conflictos y urgencias. */
 @theme {
   --color-fondo: #e9edec;
+  --color-papel: #fbfcfa;
+  --color-hormigon: #e9edec;
   --color-tinta: #16212b;
   --color-tenue: #56626d;
   --color-borde: #cfd6d5;
@@ -17,4 +19,29 @@
 body {
   background: var(--color-fondo);
   color: var(--color-tinta);
+}
+
+/* Landing: la secuencia de la portada (audio, choque, aviso) corre una vez al cargar. */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bajar-viga {
+  from { transform: translateY(-20px); }
+  to { transform: none; }
+}
+@keyframes encender-choque {
+  0%, 40% { opacity: 0; }
+  60% { opacity: 1; }
+  75% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paso-portada { animation: aparecer 400ms ease-out both; animation-delay: var(--retraso, 0ms); }
+  .corte-viga { animation: bajar-viga 700ms ease-in-out 1600ms both; }
+  .corte-choque { animation: encender-choque 1000ms ease-out 1900ms both; }
+
+  .aparece { transition: opacity 350ms ease-out, transform 350ms ease-out; }
+  .aparece[data-visible="false"] { opacity: 0; transform: translateY(16px); }
 }
