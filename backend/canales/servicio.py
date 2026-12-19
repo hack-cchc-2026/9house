@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
@@ -140,6 +141,39 @@ class Canal:
             self._repo.registrar_evento("recordatorio_enviado", "agente", m.get("hallazgo_id"),
                                         {"rol": m["rol"]}, cambio_id=m.get("cambio_id"))
         return enviados
+
+    def resumen_diario(self) -> tuple[str, list[dict]]:
+        """El día en seis líneas, al coordinador por WhatsApp (fase 8)."""
+        desde = _ahora() - timedelta(hours=24)
+        hoy = []
+        for e in self._repo.listar_eventos(200):
+            cuando = e.get("creado_en")
+            if isinstance(cuando, str):
+                cuando = datetime.fromisoformat(cuando)
+            if cuando and cuando >= desde:
+                hoy.append(e)
+        n = Counter(e["tipo"] for e in hoy)
+        cambios = sorted({e["cambio_id"] for e in hoy
+                          if e["tipo"] == "cambio_aplicado" and e.get("cambio_id")})
+        nuevos = sum((e.get("detalle") or {}).get("hallazgos_nuevos", 0)
+                     for e in hoy if e["tipo"] == "cambio_aplicado")
+        estados = Counter(h["estado"] for h in self._repo.listar_hallazgos())
+        texto = "\n".join([
+            "Resumen del día · Compatibiliza",
+            f"Cambios registrados: {n['cambio_aplicado']}"
+            + (f" ({', '.join(cambios)})" if cambios else ""),
+            f"Conflictos nuevos por cambios: {nuevos} · alternativas verificadas: {n['alternativa_verificada']}",
+            f"Decisiones: {n['hallazgo_aprobado']} aprobados, {n['hallazgo_descartado']} descartados "
+            f"· consultas enviadas: {n['hallazgo_enviado']}",
+            f"Especialistas nuevos: {n['especialista_registrado']} · recordatorios: {n['recordatorio_enviado']}",
+            f"Bandeja: {estados.get('propuesto', 0)} por revisar, "
+            f"{estados.get('aprobado', 0) + estados.get('enviado', 0)} en curso, "
+            f"{estados.get('respondido', 0) + estados.get('descartado', 0)} resueltos",
+        ])
+        mensajes = self._enviar_a_rol("coordinador", "resumen", texto)
+        self._repo.registrar_evento("resumen_enviado", "agente",
+                                    detalle={"mensajes": len(mensajes)})
+        return texto, mensajes
 
     # ----------------------------------------------------------------- entrada
 
