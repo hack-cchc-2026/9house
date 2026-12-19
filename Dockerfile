@@ -15,4 +15,9 @@ COPY data/hallazgos.json data/hallazgos.json
 COPY scripts/arranque_servidor.sh scripts/arranque_servidor.sh
 RUN chmod +x scripts/arranque_servidor.sh
 
+# El servidor no corre como root: el código queda de root (solo lectura) y
+# data/ es de app, que es donde se escriben modelos bajados y revisiones.
+RUN useradd --create-home app && mkdir -p data/ifc/demo data/revisiones && chown -R app:app data
+USER app
+
 CMD ["./scripts/arranque_servidor.sh"]
