@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import multiprocessing
 import shutil
-import tempfile
 from pathlib import Path
 
 import ifcopenshell
