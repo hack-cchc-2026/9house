@@ -139,6 +139,31 @@ def recibir_cambio(cambio: dict):
     return {"cambio": cambio, "hallazgos": nuevos, "afectados": afectados}
 
 
+@app.get("/hallazgos.bcf")
+def exportar_bcf(limite: int = 100):
+    """Los hallazgos activos como BCF 2.1, listos para cualquier visor BCF."""
+    from fastapi import Response
+
+    from backend.motor import bcf
+    activos = [h for h in repo.listar_hallazgos() if h["estado"] != "descartado"]
+    activos.sort(key=lambda h: int(h["id"][2:]))  # H-001… ya ordena por prioridad
+    contenido = bcf.exportar(activos[:min(max(limite, 1), 500)])
+    return Response(contenido, media_type="application/zip",
+                    headers={"Content-Disposition": 'attachment; filename="hallazgos.bcf"'})
+
+
+@app.get("/informe.pdf", dependencies=[Depends(exigir_llave)])  # trae la bitácora, misma llave que /eventos
+def informe_pdf():
+    """Informe ejecutivo: resumen, prioridades con su mejor alternativa y bitácora."""
+    from fastapi import Response
+
+    from backend.motor import informe
+    hallazgos = sorted(repo.listar_hallazgos(), key=lambda h: int(h["id"][2:]))
+    contenido = informe.generar("BIM4LCA oficinas", hallazgos, repo.listar_eventos(12))
+    return Response(contenido, media_type="application/pdf",
+                    headers={"Content-Disposition": 'inline; filename="informe.pdf"'})
+
+
 @app.get("/precios")
 def listar_precios():
     """La tabla de precios unitarios (datos de ejemplo), para que el agente
