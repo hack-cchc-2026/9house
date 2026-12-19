@@ -34,10 +34,17 @@ def test_desviar_ducto_resuelve_sin_choques_nuevos():
     assert d["choques_nuevos"] == 0
     assert d["parametros"]["dz_m"] < 0  # pasa por debajo de la viga
 
+    # Fase 7: la alternativa trae su costo, medido del modelo (ml × precio)
+    assert d["costo"]["codigo"] == "DUC-DES" and d["costo"]["unidad"] == "ml"
+    assert d["costo"]["costo_clp"] == round(d["costo"]["cantidad"] * d["costo"]["precio_unitario_clp"])
+    assert d["costo"]["costo_clp"] > 0
+    assert len(cliente.get("/precios").json()) >= 6
+
     # Quedó guardada en el hallazgo y re-verificar no duplica ni renombra
     alts = cliente.get("/hallazgos").json()
     alts = next(x for x in alts if x["id"] == h["id"])["alternativas"]
     assert [a["id"] for a in alts] == ["A1"]
+    assert alts[0]["costo_clp"] == d["costo"]["costo_clp"]
     cliente.post(f"/hallazgos/{h['id']}/verificar", json={"accion": "desviar_ducto"})
     alts = next(x for x in cliente.get("/hallazgos").json() if x["id"] == h["id"])["alternativas"]
     assert [a["id"] for a in alts] == ["A1"]

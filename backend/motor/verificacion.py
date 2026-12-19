@@ -124,5 +124,6 @@ def verificar(hallazgo: dict, alternativa: dict, carpeta: Path | None = None) ->
             detalle.append({"gid": gid_movil, "regla": "cielo_bajo_altura",
                             "altura_libre_m": round(altura_libre, 2), "piso": piso})
 
-    return {"accion": accion, "parametros": {"dx_m": dx, "dy_m": dy, "dz_m": dz},
+    return {"accion": accion, "elemento": gid_movil,
+            "parametros": {"dx_m": dx, "dy_m": dy, "dz_m": dz},
             "resuelve": resuelve, "choques_nuevos": len(detalle), "detalle": detalle}
