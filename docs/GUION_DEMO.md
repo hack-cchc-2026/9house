@@ -25,8 +25,8 @@ Si no hay dos teléfonos, Clima se hace desde `/app/jueces` ("Mensajes en vivo",
 
 ## Preparación (15 minutos antes)
 
-1. `https://compatibiliza-api.vercel.app/health` responde `datos: supabase` y `whatsapp: meta`.
-2. La web apunta al motor en Railway (`API_URL` de compatibiliza-web en Vercel). Sin eso, "Verificar" y los cambios escritos desde Jueces responden 503.
+1. `https://motor-production-c4dcf2de.up.railway.app/health` responde `datos: supabase` y `whatsapp: meta`.
+2. La web apunta a ese motor (`API_URL` de compatibiliza-web en Vercel, configurado el sábado 19). Si alguien lo cambia, "Verificar" y los cambios escritos desde Jueces responden 503.
 3. Los dos teléfonos registrados: en `/app/jueces`, Calculista y Clima muestran "1 registrado" o más.
 4. En el teléfono 1, el audio ya grabado, sin enviar: "La viga del eje 3 entre D y E del tercer piso la subimos a 70 centímetros de alto".
    **Ojo con el valor:** si un ensayo (o el sábado: C-003 la dejó en 0,70) ya puso la viga en ese alto, el agente responde que ya está así y no registra nada. Mirar el último valor en la bitácora y grabar el audio con uno distinto (65 o 75), salvo que Paul haya resembrado.
