@@ -70,6 +70,15 @@ export function Visor({ elementos, origenCambio }: { elementos: string[]; origen
           <span className="block text-tenue">Arrastra para girar, pellizca o usa la rueda para acercar</span>
         </p>
       )}
+      {estado === "listo" && (
+        <button
+          type="button"
+          onClick={() => escena.current?.reiniciar()}
+          className="absolute right-3 bottom-3 min-h-12 rounded-xl border border-borde bg-white px-4 text-base font-medium text-principal shadow-sm hover:bg-papel focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-principal"
+        >
+          Volver al choque
+        </button>
+      )}
     </div>
   );
 }
