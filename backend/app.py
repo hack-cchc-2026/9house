@@ -357,6 +357,46 @@ def proponer_alternativas(hid: str, forzar: bool = False):
     return repo.obtener_hallazgo(hid)
 
 
+class Lamina(BaseModel):
+    lamina: str = Field(min_length=1, max_length=200)
+
+
+@app.get("/laminas", dependencies=[Depends(exigir_llave)])
+def laminas():
+    """Las láminas PDF disponibles para analizar (fase 9)."""
+    return sorted(p.name for p in (RAIZ / "data" / "laminas").glob("*.pdf"))
+
+
+@app.post("/laminas/analizar", dependencies=[Depends(exigir_llave)])
+def analizar_lamina(body: Lamina):
+    """Fase 9: la IA lee el cuadro de vanos de la lámina; el motor mide cada
+    vano en el modelo y lo que no calza sale como hallazgo `vano_distinto`."""
+    ruta = RAIZ / "data" / "laminas" / Path(body.lamina).name  # sin rutas fuera de la carpeta
+    if not ruta.is_file():
+        raise HTTPException(404, f"No existe la lámina {body.lamina}")
+    exigir_ifc()
+    from backend.agentes import lector_laminas
+    from backend.motor import laminas as motor_laminas
+    try:
+        declarados = lector_laminas.leer(ruta)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    nuevos = motor_laminas.comparar(declarados, ruta.name)
+    # Analizar dos veces la misma lámina no duplica hallazgos
+    vistos = {(h["tipo"], tuple(h["elementos"]), h.get("evidencia", {}).get("dimension"))
+              for h in repo.listar_hallazgos()}
+    nuevos = [h for h in nuevos
+              if (h["tipo"], tuple(h["elementos"]), h["evidencia"]["dimension"]) not in vistos]
+    base = max((int(h["id"][2:]) for h in repo.listar_hallazgos()), default=0)
+    for i, h in enumerate(nuevos, 1):
+        h["id"] = f"H-{base + i:03d}"
+    repo.insertar_hallazgos(nuevos)
+    repo.registrar_evento("lamina_analizada", "agente", None,
+                          {"lamina": ruta.name, "vanos_leidos": len(declarados),
+                           "hallazgos_nuevos": [h["id"] for h in nuevos]})
+    return {"lamina": ruta.name, "vanos_leidos": len(declarados), "hallazgos": nuevos}
+
+
 @app.get("/hallazgos.bcf")
 def exportar_bcf(limite: int = 100):
     """Los hallazgos activos como BCF 2.1, listos para cualquier visor BCF."""
