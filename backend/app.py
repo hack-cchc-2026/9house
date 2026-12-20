@@ -61,7 +61,7 @@ class Descarte(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "fase": 5, "datos": repo.modo, "whatsapp": canal.modo}
+    return {"ok": True, "fase": 9, "datos": repo.modo, "whatsapp": canal.modo}
 
 
 @app.get("/proyecto")

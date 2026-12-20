@@ -23,6 +23,13 @@ Por qué sale tanto: la estructura casi nunca se mueve, así que el que se adapt
 
 Si no hay dos teléfonos, Clima se hace desde `/app/jueces` ("Mensajes en vivo", escribir como Clima).
 
+### Si presenta Seba solo (plan B, sin Gus)
+
+- Seba narra, opera el computador y hace de Clima con su propio teléfono (lo deja boca arriba al lado del computador).
+- Danilo sigue de calculista a distancia, en una llamada con el audio de la sala. La señal para enviar es la frase de Seba "Ahora el calculista manda un cambio por WhatsApp".
+- Si la llamada se corta: Seba escribe el cambio como Estructura en `/app/jueces` ("Mensajes en vivo") y sigue igual.
+- Tiempos para 5 minutos: pasos 1 y 2 en 45 s, pasos 3 a 6 en 2 min (incluye la espera del audio), paso 7 en 30 s, pasos 8 a 10 en 1 min 30 s, cierre en 15 s. Si el audio tarda, llenar la espera con "El motor está aplicando el cambio en una copia del modelo y volviendo a buscar choques solo alrededor de esa viga".
+
 ## Preparación (15 minutos antes)
 
 1. `https://motor-production-c4dcf2de.up.railway.app/health` responde `datos: supabase` y `whatsapp: meta`.
