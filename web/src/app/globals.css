@@ -45,3 +45,55 @@ body {
   .aparece { transition: opacity 350ms ease-out, transform 350ms ease-out; }
   .aparece[data-visible="false"] { opacity: 0; transform: translateY(16px); }
 }
+
+/* Fondo de plano para /app: cuadrícula fina y mayor en el azul principal, con un brillo que respira.
+   Estructura del Animated Grid de rmahammad en 21st.dev (https://21st.dev/@rmahammad/components/animated-grid),
+   solo CSS y con los colores del proyecto. Sin movimiento si el usuario lo pide. */
+.fondo-plano {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 35%, transparent 85%);
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 35%, transparent 85%);
+}
+.fondo-plano::before,
+.fondo-plano::after {
+  content: "";
+  position: absolute;
+  inset: -128px;
+}
+.fondo-plano::before {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-principal) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-principal) 9%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.fondo-plano::after {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-principal) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-principal) 16%, transparent) 1px, transparent 1px);
+  background-size: 128px 128px;
+}
+.fondo-plano > span {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(40% 35% at 50% 20%, color-mix(in oklab, var(--color-principal) 10%, transparent), transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fondo-plano::before,
+  .fondo-plano::after { animation: deriva-plano 60s linear infinite; }
+  .fondo-plano > span { animation: respira-plano 10s ease-in-out infinite; }
+}
+@keyframes deriva-plano {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 128px 128px, 128px 128px; }
+}
+@keyframes respira-plano {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@media (forced-colors: active) {
+  .fondo-plano { display: none; }
+}
