@@ -5,6 +5,7 @@ import Link from "next/link";
 import { hora, listarBitacora, type Hito, type RegistroCambio } from "@/lib/api";
 import { nombreEspecialidad } from "@/lib/hallazgos";
 import { useSondeo } from "@/lib/useSondeo";
+import { Pasos, type Paso } from "@/components/ui/Pasos";
 
 const CADA_MS = 5000;
 
@@ -43,63 +44,78 @@ export function Bitacora() {
 }
 
 function Registro({ cambio: c }: { cambio: RegistroCambio }) {
-  const conflictos = c.hallazgos.length;
+  const pasos = pasosDe(c);
+  const siguiente = pasos.find((p) => p.estado === "actual");
   return (
     <li className="rounded-2xl bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-semibold">{c.id}</h2>
-        {c.en && <time dateTime={c.en} className="text-base text-tenue tabular-nums">{hora(c.en)}</time>}
+        <p className="text-base text-tenue">
+          {siguiente ? <>Falta: <span className="font-medium text-tinta">{siguiente.titulo.toLowerCase()}</span></> : "Completo"}
+          {c.en && <>{" · "}<time dateTime={c.en} className="tabular-nums">{hora(c.en)}</time></>}
+        </p>
       </div>
       <blockquote className="mt-2 border-l-4 border-borde pl-4 text-lg">«{c.texto}»</blockquote>
-
-      <dl className="mt-4 grid gap-x-6 gap-y-3 text-base sm:grid-cols-2">
-        <Dato titulo="Pidió">{nombreEspecialidad(c.pidio)}, {ORIGEN[c.origen] ?? c.origen}</Dato>
-        <Dato titulo="Conflictos nuevos">
-          {conflictos === 0 ? "Ninguno" : (
-            <span className="text-alerta">
-              {conflictos}:{" "}
-              {c.hallazgos.slice(0, 4).map((h, i) => (
-                <span key={h}>
-                  {i > 0 && ", "}
-                  <Link href={`/app?h=${h}`} className="underline underline-offset-2 hover:text-tinta">{h}</Link>
-                </span>
-              ))}
-              {conflictos > 4 ? "…" : ""}
-            </span>
-          )}
-        </Dato>
-        <Dato titulo="Se avisó a">
-          {c.afectados.length ? c.afectados.map(nombreEspecialidad).join(", ") : "Nadie (no hay afectados registrados)"}
-        </Dato>
-        <Dato titulo="Confirmó recibo">
-          <Hitos hitos={c.acuses} vacio={c.afectados.length ? "Todavía nadie" : "No aplica"} />
-        </Dato>
-        <Dato titulo="Aprobó el coordinador">
-          <Hitos hitos={c.aprobados} vacio="Nada todavía" />
-        </Dato>
-        {c.descartados.length > 0 && (
-          <Dato titulo="Descartado">
-            <Hitos hitos={c.descartados} vacio="" />
-          </Dato>
-        )}
-      </dl>
+      <div className="mt-5">
+        <Pasos pasos={pasos} />
+      </div>
     </li>
   );
 }
 
-function Dato({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+type PasoCrudo = Omit<Paso, "estado"> & { listo: boolean };
+
+// El recorrido de un cambio: el primer paso sin hacer queda marcado como el siguiente.
+function pasosDe(c: RegistroCambio): Paso[] {
+  const conflictos = c.hallazgos.length;
+  const hayAfectados = c.afectados.length > 0;
+  const afectados = c.afectados.map(nombreEspecialidad).join(", ");
+  const crudos: PasoCrudo[] = [
+    { id: "pidio", titulo: `Pidió ${nombreEspecialidad(c.pidio)}`, listo: true,
+      detalle: ORIGEN[c.origen] ?? c.origen },
+    { id: "conflictos", listo: true,
+      titulo: conflictos === 0 ? "Sin conflictos" : `${conflictos} ${conflictos === 1 ? "conflicto" : "conflictos"}`,
+      detalle: conflictos > 0 && <EnlacesHallazgos ids={c.hallazgos} /> },
+    { id: "aviso", listo: true,
+      titulo: hayAfectados ? `Se avisó a ${afectados}` : "Nadie que avisar",
+      detalle: !hayAfectados && "No hay afectados registrados" },
+    { id: "acuse", listo: !hayAfectados || c.acuses.length > 0,
+      titulo: "Confirmar recibo",
+      detalle: hayAfectados ? <Hitos hitos={c.acuses} vacio={`Esperando a ${afectados}`} /> : "No aplica" },
+    { id: "aprobo", listo: c.aprobados.length > 0,
+      titulo: "Aprobar la solución",
+      detalle: <>
+        <Hitos hitos={c.aprobados} vacio="El coordinador todavía no aprueba" />
+        {c.descartados.length > 0 && <div className="mt-1">Descartado: <Hitos hitos={c.descartados} vacio="" /></div>}
+      </> },
+  ];
+  const primero = crudos.findIndex((p) => !p.listo);
+  return crudos.map(({ listo, ...p }, i) => ({
+    ...p,
+    estado: listo ? "hecho" : i === primero ? "actual" : "pendiente",
+  }));
+}
+
+const MAX_ENLACES = 4;
+
+function EnlacesHallazgos({ ids }: { ids: string[] }) {
   return (
-    <div>
-      <dt className="text-sm text-tenue">{titulo}</dt>
-      <dd className="font-medium">{children}</dd>
-    </div>
+    <span className="text-alerta">
+      {ids.slice(0, MAX_ENLACES).map((h, i) => (
+        <span key={h}>
+          {i > 0 && ", "}
+          <Link href={`/app?h=${h}`} className="whitespace-nowrap underline underline-offset-2 hover:text-tinta">{h}</Link>
+        </span>
+      ))}
+      {ids.length > MAX_ENLACES ? "…" : ""}
+    </span>
   );
 }
 
 function Hitos({ hitos, vacio }: { hitos: Hito[]; vacio: string }) {
-  if (!hitos.length) return <span className="font-normal text-tenue">{vacio}</span>;
+  if (!hitos.length) return <span>{vacio}</span>;
   return (
-    <ul>
+    <ul className="text-tinta">
       {hitos.map((h, i) => (
         <li key={i}>
           {h.hallazgo ? `${h.hallazgo}, ` : `${nombreEspecialidad(h.actor)}, `}
