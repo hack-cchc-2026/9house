@@ -142,7 +142,7 @@ export function Bandeja() {
       </div>
 
       <section ref={visorRef} aria-label="Visor 3D" className="lg:sticky lg:top-20 lg:h-[calc(100vh-7rem)]">
-        <Visor elementos={actual ? elementosDe(actual) : []} />
+        <Visor elementos={actual ? elementosDe(actual) : []} origenCambio={actual?.origenCambio} />
       </section>
 
       <p role="status" aria-live="polite"
