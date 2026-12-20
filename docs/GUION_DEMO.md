@@ -3,6 +3,16 @@
 Es una demo, no un pitch: se muestra el producto funcionando con un cambio real que entra por WhatsApp.
 Web: https://compatibiliza-web.vercel.app/app
 
+## Qué es "clima" (para hablar todos de lo mismo)
+
+Clima = climatización del edificio: aire acondicionado, calefacción y ventilación (HVAC en inglés; por eso el modelo se llama HVAC.zip). En Compatibiliza aparece de tres formas:
+
+1. **Especialidad**: una de las tres que comparamos (arquitectura, estructura, clima), cada una con su modelo IFC.
+2. **Elementos**: los ductos. El choque típico es viga (estructura) contra ducto (clima): 711 de los 1.127 hallazgos iniciales.
+3. **Persona**: el proyectista de clima, que recibe el aviso por WhatsApp.
+
+Por qué sale tanto: la estructura casi nunca se mueve, así que el que se adapta es el ducto. Por eso las alternativas son "subir ducto" o "desviar ducto" (trabajo de clima), y si hay que tocar la viga, va al calculista. En la demo: el calculista baja una viga por audio → el motor detecta que choca con ductos → el aviso llega solo a clima, no a todos.
+
 ## Quién hace qué
 
 | Persona | Qué tiene | Qué hace |
