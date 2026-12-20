@@ -11,6 +11,8 @@ import { aprobarHallazgo, descartarHallazgo, listarHallazgos, type Hallazgo } fr
 import { agrupar, elementosDe, nombreEspecialidad, type Grupo } from "@/lib/hallazgos";
 
 const DURACION_AVISO_MS = 4000;
+// Lo que viene después se muestra de a poco: una lista de 90 filas no se lee.
+const SIGUIENTES_VISIBLES = 6;
 
 // La pestaña donde vive un grupo, para abrirlo directo desde un enlace (?h=H-1145).
 function filtroDe(grupo: Grupo): Filtro {
@@ -34,6 +36,7 @@ export function Bandeja() {
   const [elegida, setElegida] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [verTodos, setVerTodos] = useState(false);
   const visorRef = useRef<HTMLElement>(null);
   const pedido = useSearchParams().get("h");
 
@@ -87,7 +90,7 @@ export function Bandeja() {
     }
   };
 
-  const elegirFiltro = (f: Filtro) => { setFiltro(f); setElegida(null); };
+  const elegirFiltro = (f: Filtro) => { setFiltro(f); setElegida(null); setVerTodos(false); };
 
   if (cargando) return <p className="p-6 text-lg text-tenue">Cargando hallazgos…</p>;
   if (error) return <p role="alert" className="m-4 rounded-xl bg-alerta/10 p-4 text-lg text-alerta">{error}</p>;
@@ -113,10 +116,16 @@ export function Bandeja() {
               {filtro === "resueltos" ? "Resueltos" : "Después"}
             </h2>
             <ul className="space-y-1">
-              {principales.map((g) => (
+              {(verTodos ? principales : principales.slice(0, SIGUIENTES_VISIBLES)).map((g) => (
                 <FilaGrupo key={g.clave} grupo={g} elegido={false} alElegir={() => setElegida(g.clave)} />
               ))}
             </ul>
+            {principales.length > SIGUIENTES_VISIBLES && (
+              <button onClick={() => setVerTodos((v) => !v)}
+                className="mt-2 w-full rounded-xl border-2 border-borde bg-white/60 px-4 py-3 text-base font-medium hover:bg-white focus-visible:outline-3 focus-visible:outline-principal">
+                {verTodos ? "Mostrar menos" : `Ver los ${principales.length - SIGUIENTES_VISIBLES} restantes`}
+              </button>
+            )}
           </section>
         )}
 
