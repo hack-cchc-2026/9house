@@ -71,6 +71,7 @@ export class Escena {
   private readonly camara = new THREE.PerspectiveCamera(40, 1, 0.1, 2000);
   private readonly controles: OrbitControls;
   private readonly observador: ResizeObserver;
+  private foco = new THREE.Box3();
 
   constructor(private readonly contenedor: HTMLElement, private readonly modelos: Modelos) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -120,8 +121,14 @@ export class Escena {
       p.mesh.renderOrder = enChoque ? 1 : 0;
     });
 
+    this.foco = foco;
     this.encuadrar(foco);
     return objetivo.length;
+  }
+
+  // Vuelve la cámara al choque después de girar o acercar.
+  reiniciar() {
+    this.encuadrar(this.foco);
   }
 
   destruir() {
