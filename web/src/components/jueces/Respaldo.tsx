@@ -67,25 +67,53 @@ export function Respaldo() {
         {cronologicos.length === 0 && datos && (
           <li className="text-lg text-tenue">Todavía no hay mensajes. Escanea un QR o envía uno desde aquí.</li>
         )}
-        {cronologicos.map((m) => <Burbuja key={m.id} m={m} />)}
+        {agrupar(cronologicos).map((g) => <Hilo key={g[0].id} mensajes={g} />)}
       </ol>
     </section>
   );
 }
 
-function Burbuja({ m }: { m: Mensaje }) {
-  const entra = m.direccion === "entrante";
-  const rol = nombreEspecialidad(m.rol ?? undefined);
-  const fondo = entra ? "bg-hormigon" : AVISOS.has(m.tipo) ? "border-2 border-alerta bg-white" : "bg-principal/10";
+// Mensajes seguidos del mismo lado y rol van juntos, con un solo avatar y encabezado.
+// Estructura del Chat Bubble Thread de bundui en 21st.dev (https://21st.dev/@bundui/components/bubble6).
+function agrupar(mensajes: Mensaje[]): Mensaje[][] {
+  return mensajes.reduce<Mensaje[][]>((grupos, m) => {
+    const ultimo = grupos.at(-1);
+    const previo = ultimo?.at(-1);
+    return previo && previo.direccion === m.direccion && previo.rol === m.rol
+      ? [...grupos.slice(0, -1), [...ultimo!, m]]
+      : [...grupos, [m]];
+  }, []);
+}
+
+const INICIALES: Record<string, string> = { arquitectura: "Ar", estructura: "Es", clima: "Cl", coordinador: "Co" };
+
+function Hilo({ mensajes }: { mensajes: Mensaje[] }) {
+  const [primero] = mensajes;
+  const entra = primero.direccion === "entrante";
+  const rol = nombreEspecialidad(primero.rol ?? undefined);
+  const telefono = primero.telefono?.startsWith("…") ? ` (${primero.telefono})` : "";
   return (
-    <li className={`flex ${entra ? "justify-start" : "justify-end"}`}>
-      <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${fondo}`}>
-        <p className="text-sm text-tenue">
-          {entra ? rol : `Compatibiliza a ${rol}`}
-          {m.telefono?.startsWith("…") ? ` (${m.telefono})` : ""}, <span className="tabular-nums">{hora(m.creado_en)}</span>
+    <li className={`flex items-end gap-2 ${entra ? "justify-start" : "justify-end"}`}>
+      {entra && (
+        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-tinta text-sm font-semibold text-white">
+          {INICIALES[primero.rol ?? ""] ?? "?"}
+        </span>
+      )}
+      <div className={`flex max-w-[85%] flex-col gap-1 ${entra ? "items-start" : "items-end"}`}>
+        <p className="px-1 text-sm text-tenue">
+          {entra ? `${rol}${telefono}` : `Compatibiliza a ${rol}`}, <span className="tabular-nums">{hora(primero.creado_en)}</span>
         </p>
-        <p className="mt-1 whitespace-pre-line text-base">{m.texto || (m.tipo === "audio" ? "Audio" : m.tipo)}</p>
+        {mensajes.map((m) => <Burbuja key={m.id} m={m} entra={entra} />)}
       </div>
     </li>
+  );
+}
+
+function Burbuja({ m, entra }: { m: Mensaje; entra: boolean }) {
+  const fondo = entra ? "bg-hormigon" : AVISOS.has(m.tipo) ? "border-2 border-alerta bg-white" : "bg-principal text-white";
+  return (
+    <p className={`whitespace-pre-line rounded-2xl px-4 py-2.5 text-base ${entra ? "rounded-bl-md" : "rounded-br-md"} ${fondo}`}>
+      {m.texto || (m.tipo === "audio" ? "Audio" : m.tipo)}
+    </p>
   );
 }

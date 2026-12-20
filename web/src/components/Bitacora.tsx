@@ -36,9 +36,50 @@ export function Bitacora() {
         </p>
       )}
 
-      <ol className="space-y-4">
-        {datos?.map((c) => <Registro key={c.id} cambio={c} />)}
-      </ol>
+      {datos && porDia(datos).map(([dia, cambios]) => (
+        <section key={dia} aria-label={dia} className="space-y-4">
+          <Separador texto={dia} cantidad={cambios.length} />
+          <ol className="space-y-4">
+            {cambios.map((c) => <Registro key={c.id} cambio={c} />)}
+          </ol>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// Los cambios se agrupan por día con un separador, como el Activity Timeline de 7ovr en 21st.dev
+// (https://21st.dev/@olewandowski1/components/timeline-3).
+const ZONA = "America/Santiago";
+const CLAVE_DIA = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA });
+const NOMBRE_DIA = new Intl.DateTimeFormat("es-CL", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long" });
+const UN_DIA_MS = 86_400_000;
+
+function nombreDia(iso: string): string {
+  const clave = CLAVE_DIA.format(new Date(iso));
+  if (clave === CLAVE_DIA.format(new Date())) return "Hoy";
+  if (clave === CLAVE_DIA.format(new Date(Date.now() - UN_DIA_MS))) return "Ayer";
+  const nombre = NOMBRE_DIA.format(new Date(iso));
+  return nombre.charAt(0).toUpperCase() + nombre.slice(1);
+}
+
+function porDia(cambios: RegistroCambio[]): [string, RegistroCambio[]][] {
+  return cambios.reduce<[string, RegistroCambio[]][]>((dias, c) => {
+    const dia = c.en ? nombreDia(c.en) : "Sin fecha";
+    const ultimo = dias.at(-1);
+    return ultimo && ultimo[0] === dia
+      ? [...dias.slice(0, -1), [dia, [...ultimo[1], c]]]
+      : [...dias, [dia, [c]]];
+  }, []);
+}
+
+function Separador({ texto, cantidad }: { texto: string; cantidad: number }) {
+  return (
+    <div className="flex items-center gap-3 text-base text-tenue">
+      <span aria-hidden className="h-px flex-1 bg-borde" />
+      <span className="font-medium text-tinta">{texto}</span>
+      <span>{cantidad} {cantidad === 1 ? "cambio" : "cambios"}</span>
+      <span aria-hidden className="h-px flex-1 bg-borde" />
     </div>
   );
 }
