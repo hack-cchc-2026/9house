@@ -17,9 +17,9 @@ Por qué sale tanto: la estructura casi nunca se mueve, así que el que se adapt
 
 | Persona | Qué tiene | Qué hace |
 | --- | --- | --- |
-| Presentador | Computador proyectado con `/app` abierto | Narra y opera la web |
-| Calculista | Teléfono 1, registrado con "Soy calculista" | Manda el audio del cambio |
-| Clima | Teléfono 2, registrado con "Soy clima" | Recibe el aviso y responde "recibido" |
+| Presentador: **Gus** | Computador proyectado con `/app` abierto | Narra y opera la web |
+| Calculista: **Danilo** (por confirmar; ya probó el audio el sábado) | Teléfono 1, registrado con "Soy calculista" | Manda el audio del cambio; puede hacerlo a distancia |
+| Clima: **Seba** | Teléfono 2, registrado con "Soy clima" | Recibe el aviso, lo muestra al jurado y responde "recibido" |
 
 Si no hay dos teléfonos, Clima se hace desde `/app/jueces` ("Mensajes en vivo", escribir como Clima).
 
@@ -30,9 +30,10 @@ Si no hay dos teléfonos, Clima se hace desde `/app/jueces` ("Mensajes en vivo",
 3. Los dos teléfonos registrados: en `/app/jueces`, Calculista y Clima muestran "1 registrado" o más.
 4. En el teléfono 1, el audio ya grabado, sin enviar: "La viga del eje 3 entre D y E del tercer piso la subimos a 70 centímetros de alto".
    **Ojo con el valor:** si un ensayo (o el sábado: C-003 la dejó en 0,70) ya puso la viga en ese alto, el agente responde que ya está así y no registra nada. Mirar el último valor en la bitácora y grabar el audio con uno distinto (65 o 75), salvo que Paul haya resembrado.
-5. Pestañas abiertas en este orden: `/app/jueces`, `/app/bitacora`, `/app`.
+5. Abrir `/app` una vez en el computador de la demo para que el visor 3D baje los modelos (unos 30 MB, entre 15 y 35 s la primera vez; después quedan guardados).
+6. Pestañas abiertas en este orden: `/app/jueces`, `/app/bitacora`, `/app`.
    Disparar el resumen del día para que se vea en "Mensajes en vivo": `curl -X POST $API/whatsapp/resumen -H "X-Api-Key: $LLAVE"`.
-6. Para ensayar se puede repetir el cambio: cada ensayo crea un C-00X nuevo con sus choques. Antes de la demo final, Paul resiembra la base (`make sembrar`, solo él y avisando).
+7. Para ensayar se puede repetir el cambio: cada ensayo crea un C-00X nuevo con sus choques. Antes de la demo final, Paul resiembra la base (`make sembrar`, solo él y avisando).
 
 ## Pasos
 
@@ -44,7 +45,7 @@ Si no hay dos teléfonos, Clima se hace desde `/app/jueces` ("Mensajes en vivo",
 | 4 | "Solo se avisa a quien le afecta." Clima muestra su teléfono | Aviso a Clima con borde naranja en pantalla; a Calculista y Arquitectura no les llega nada | Mostrar el aviso en pantalla |
 | 5 | Clima responde "recibido" | "Gracias. Quedó registrado tu acuse de recibo de C-00X" | Escribir "recibido" como Clima en pantalla |
 | 6 | Abre `/app/bitacora`: "Todo queda registrado: quién pidió, por qué canal, a quién se avisó y quién confirmó. Y el jefe recibe el resumen del día por WhatsApp sin pedirlo." | Tarjeta del C-00X con Pidió, Conflictos nuevos, Se avisó a, Confirmó recibo; el resumen del día quedó en Mensajes en vivo | — |
-| 7 | Clic en el primer H-xxxx del cambio | La bandeja abre "Nuevo, por el cambio C-00X: Una viga choca con N ductos de clima" | Buscarlo en Urgentes |
+| 7 | Clic en el primer H-xxxx del cambio: "Aquí está la viga que cambió el calculista, en naranja, atravesando los ductos de clima." | La bandeja abre "Nuevo, por el cambio C-00X: Una viga choca con N ductos de clima" y el visor 3D muestra la viga con su alto nuevo | Buscarlo en Urgentes. Si el 3D no carga, seguir con la tarjeta; si se giró de más, "Volver al choque" |
 | 8 | "Proponer alternativas": "El agente propone del catálogo; el motor prueba cada una en una copia del modelo y calcula el costo." | Alternativas con choques nuevos y costo en pesos; la pasada con refuerzo marcada para el calculista | Si tarda más de 30 s, seguir al paso 9 |
 | 9 | "Redactar la consulta" y "Aprobar y avisar a Clima" | Consulta RDI redactada; aviso "Aprobado. Clima recibirá la consulta" | — |
 | 10 | Volver a `/app/bitacora` | En el C-00X aparece "Aprobó el coordinador" con la hora | — |
